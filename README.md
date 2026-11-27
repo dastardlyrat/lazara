@@ -14,8 +14,32 @@ comparison set, not a complete validation record.
 
 **Explore:** [Gallery](#gallery) · [Method](#what-it-does) ·
 [Recovery and degradation](#recovery-and-degradation) ·
+[Core and revival package](#core-and-revival-package) ·
+[Processing path](#processing-path) ·
 [Installation](#installation) · [Controls](#main-controls) ·
 [Development](#work-on-lazara) · [Validation](#validation-status).
+
+## Core and revival package
+
+This repository contains the individual `OCCULT_lazara` color effect and its
+required headers. The public
+[Lazara ReShade Revival Package](https://github.com/dastardlyrat/Lazara-Reshade-Revival-Package)
+provides a preset and a larger, ordered effect stack around that core.
+
+The 27 November 2026 source comparison found the package's bundled
+`vendor/lazara/rm/effects/OCCULT_lazara.fx` byte-identical to this repository's
+shader at source revision `2c28697a344fb988d784ed31f4d65b107821327b`.
+The package lock records that revision. Its nested copy is the same core,
+with additional capabilities supplied by the surrounding effects.
+
+| Surface | Responsibility |
+|---|---|
+| Lazara core | Source-derived color recovery, bounded muted-hue migration, intentional color degradation, and diagnostic views. |
+| Revival package | An 18-technique preset across 15 effect files, including independent color/luma/detail caches, lighting, guided detail, denoising, and final cleanup. |
+
+Those caches, lighting stages, and denoiser belong to the revival stack. The
+Lazara core itself is a single-pass color effect; it owns no frame-history or
+capture/reapply textures.
 
 ## Gallery
 
@@ -53,9 +77,38 @@ Second user-supplied scene with a hard 50/50 center split.
 - strengthens an observed hue or gently migrates a weak non-neutral hue toward
   accepted local evidence;
 - protects neutral surfaces and bright highlights;
-- preserves luma while rebuilding saturation;
+- reduces luma drift during saturation recovery after tone shaping;
 - limits chromatic separation to admitted muddy regions;
 - exposes the masks and evidence used by the decision.
+
+## Processing path
+
+`OCCULT_lazara` uses the current image and four immediate color neighbors.
+It weights nearby chromatic evidence by brightness agreement, selects one
+observed palette sample, and derives local contrast, muted-region admission,
+harmony support, vibrancy, and permitted hue migration from that context.
+Harmony changes recovery strength; the separate `Muted Hue Migration` control
+allows a weak non-neutral hue to move toward the accepted local sample.
+
+```text
+Current image + four neighbors
+  -> local palette, contrast, admission and protection
+  -> Recover Color: tone shaping, observed-hue recovery,
+       optional muddy-region chromatic split
+     OR Degrade Color: blend source RGB toward source luma
+  -> Final Composite or selected diagnostic view
+```
+
+Recovery includes tone contrast, partial luma restoration, optional manual
+temperature bias, and output limiting. It therefore does not promise exact
+preservation of the original frame's brightness. Degradation instead blends
+the source toward its own luma and bypasses the revival and chromatic-split
+branches. `Enable lazara = Off` returns the sampled source before either mode.
+
+`View = Color Result` shows the pre-split recovery candidate in recovery mode,
+or the degradation candidate in degradation mode. `Final Composite` includes
+the recovery mode's final split blend and limiting. Diagnostic exposure,
+gamma, and visibility processing apply only to non-final views.
 
 ## Recovery and degradation
 
@@ -86,13 +139,16 @@ installation-provided copy when required by the installed ReShade version.
 
 ## Main controls
 
-| Control | Default | Purpose |
+These are shader defaults. Loading a preset can override them; the revival
+package uses its own saved settings.
+
+| Control | Shader default | Purpose |
 |---|---:|---|
 | Enable lazara | On | Master effect switch. |
 | Invert Color Recovery | Recover Color | Selects reconstruction or intentional degradation. |
 | Color Strength | 1.45 | Overall source-derived color invigoration. |
 | Muted Color Lift | 1.75 | Additional recovery for present but washed-out color. |
-| Dominant Hue Vibrancy | 1.65 | Moves the observed winning hue toward a stronger luma-preserving result. |
+| Dominant Hue Vibrancy | 1.65 | Strengthens saturation from observed hue evidence with partial luma restoration. |
 | Muted Hue Migration | 0.20 | Allows bounded movement of weak non-neutral color toward accepted local evidence. |
 | Tone Contrast | 1.14 | Shapes flat tone before color reconstruction. |
 | Manual Temperature Bias | 0.00 | Optional artistic warm or cool override; zero is evidence-only. |
@@ -127,14 +183,15 @@ closure required by that source.
 
 ## Validation status
 
-Passed locally:
+The following checks are recorded from earlier implementation/package work;
+this README refresh does not rerun or promote them:
 
 - complete include-graph resolution;
 - package path and duplicate-entry checks;
 - SHA-256 verification;
 - balanced source delimiters and control wiring checks;
-- 24 representative color-model cases with non-increasing chroma and preserved
-  weighted luma;
+- 24 representative degradation-mode color-model cases with non-increasing
+  chroma and preserved weighted luma;
 - package-only preprocessing against the bundled header tree.
 
 Still required for promotion:
@@ -143,6 +200,11 @@ Still required for promotion:
 - visual comparison across saturated, muted, neutral, highlight and skin/earth
   scenes;
 - confirmation that switching back to recovery restores the prior result.
+
+The 27 November 2026 documentation review checked the current control labels
+and defaults, processing branches, package preset, dependency lock, and core
+shader identity. It did not run a new ReShade compilation, GPU performance
+measurement, or visual acceptance session.
 
 The detailed evidence and stop conditions are recorded in
 [`docs/VALIDATION.md`](docs/VALIDATION.md).
