@@ -1,5 +1,7 @@
 # Lazara
 
+**Public discovery:** [Research directory](https://dastardlyrat.github.io/research.html) · [Machine index](https://dastardlyrat.github.io/machine.html) · [Component map](https://dastardlyrat.github.io/repositories/lazara/index.json). Reference-only navigation; no execution or production authority.
+
 Lazara is a ReShade color effect for recovering muted scene color from evidence
 already present in the image. It can also reverse direction and deliberately
 degrade color without discarding the source brightness structure.
