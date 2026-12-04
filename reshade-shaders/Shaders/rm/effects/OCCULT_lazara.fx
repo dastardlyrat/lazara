@@ -3,7 +3,8 @@
 #include "../header/MIXSR_API_DebugVisibility.fxh"
 
 // Source-derived color recovery with neutral protection, local palette harmony,
-// and muddy-region-only chromatic separation.
+// and muddy-region-only chromatic separation. The compatibility path operates
+// on normalized SDR backbuffer RGB; no HDR transfer function is inferred.
 
 uniform int OCCULT_RM_67_Enable
 < ui_type = "combo"; ui_category = "Occult Box / RM / lazara"; ui_label = "Enable lazara"; ui_items = "Off\0On\0"; ui_tooltip = "Master enable for the compact muddy-scene color revival filter."; > = 1;
@@ -12,7 +13,7 @@ uniform int OCCULT_RM_67_InvertColorRecovery
 < ui_type = "combo"; ui_category = "Occult Box / RM / lazara"; ui_label = "Invert Color Recovery"; ui_items = "Recover Color\0Degrade Color\0"; ui_tooltip = "Recover Color: applies source-derived color correction.\nDegrade Color: disables recovery, removes admitted chroma, and preserves source luma.\nThis changes the final effect output; it is not a diagnostic display mode."; > = 0;
 
 uniform float OCCULT_RM_67_ColorStrength
-< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Color Strength"; ui_min = 0.00; ui_max = 2.60; ui_step = 0.01; ui_tooltip = "Overall source-derived color invigoration strength. It increases the winning observed hue family without assigning a fixed color."; > = 1.45;
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Color Strength"; ui_min = 0.00; ui_max = 2.60; ui_step = 0.01; ui_tooltip = "Master strength for recovery or deliberate degradation. Zero returns the source image exactly. Recovery increases only observed hue evidence and does not assign a fixed color."; > = 1.45;
 
 uniform float OCCULT_RM_67_MutedColorLift
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Muted Color Lift"; ui_min = 0.00; ui_max = 2.60; ui_step = 0.01; ui_tooltip = "Extra chroma recovery for colors that are present but look washed out or muddy."; > = 1.75;
@@ -40,6 +41,9 @@ uniform float OCCULT_RM_67_HueWidth
 
 uniform float OCCULT_RM_67_HighlightProtect
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Highlight Protect"; ui_min = 0.00; ui_max = 1.00; ui_step = 0.01; ui_tooltip = "Reduces the effect in bright highlights so revived color does not turn into glow wash."; > = 0.60;
+
+uniform float OCCULT_RM_67_OutputDither
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Output Dither"; ui_min = 0.00; ui_max = 1.00; ui_step = 0.01; ui_tooltip = "Adds bounded one-code-value spatial dither to the final SDR result. Zero preserves the historical undithered output."; > = 0.00;
 
 uniform float OCCULT_RM_67_MudSaturationCeiling
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Mud Saturation Ceiling"; ui_min = 0.02; ui_max = 0.50; ui_step = 0.005; ui_tooltip = "Upper saturation limit for classifying a region as muddy. Lower values target only flatter neutrals; higher values reach further into dirty browns."; > = 0.18;
@@ -91,20 +95,49 @@ float OCCULT_RM_67_BellMask(float value, float pivot, float width)
 
 float3 OCCULT_RM_67_PeakLimit(float3 color, float start, float end)
 {
-    float3 safeColor = max(color, 0.0.xxx);
-    float peak = max(safeColor.r, max(safeColor.g, safeColor.b));
+    float centerLuma = saturate(OCCULT_RM_Luma(color));
+    float3 chromaOffset = color - centerLuma.xxx;
+    float positiveExtent = max(
+        chromaOffset.r,
+        max(chromaOffset.g, chromaOffset.b));
+    float negativeExtent = max(
+        -chromaOffset.r,
+        max(-chromaOffset.g, -chromaOffset.b));
+    float positiveScale = (positiveExtent > 0.000001)
+        ? (1.0 - centerLuma) * rcp(positiveExtent)
+        : 1.0;
+    float negativeScale = (negativeExtent > 0.000001)
+        ? centerLuma * rcp(negativeExtent)
+        : 1.0;
+    float headroomScale = saturate(min(positiveScale, negativeScale));
+    float3 headroomLimited = centerLuma.xxx + chromaOffset * headroomScale;
+
+    float peak = max(color.r, max(color.g, color.b));
+    float floorValue = min(color.r, min(color.g, color.b));
     float safeRange = max(end - start, 0.0001);
-    float compression = saturate((peak - start) * rcp(safeRange));
-    float targetScale = (peak > 0.000001) ? min(1.0, rcp(peak)) : 1.0;
-    return saturate(safeColor * lerp(1.0, targetScale, compression));
+    float softPressure = saturate((peak - start) * rcp(safeRange));
+    float hardPressure = max(
+        step(1.0, peak),
+        step(0.000001, -floorValue));
+    float limitAmount = max(softPressure, hardPressure);
+    return saturate(lerp(color, headroomLimited, limitAmount));
 }
 
-float OCCULT_RM_67_PaletteWeight(float3 color, float centerLuma)
+float OCCULT_RM_67_PaletteWeight(
+    float3 color,
+    float3 centerColor,
+    float centerLuma)
 {
     float chroma = OCCULT_RM_Chroma(color);
     float lumaAgreement = 1.0 - saturate(
         abs(OCCULT_RM_Luma(color) - centerLuma) * rcp(0.18));
-    return chroma * (0.20 + lumaAgreement * 0.80);
+    float colorDistance = saturate(
+        length(color - centerColor) * 0.57735026919);
+    float chromaticBoundaryAgreement =
+        1.0 - smoothstep(0.12, 0.48, colorDistance);
+    return chroma *
+        (0.20 + lumaAgreement * 0.80) *
+        (0.35 + chromaticBoundaryAgreement * 0.65);
 }
 
 void OCCULT_RM_67_LocalContext(
@@ -138,36 +171,75 @@ void OCCULT_RM_67_LocalContext(
         abs(centerLuma - downLuma));
     localContrast = max(horizontal, vertical);
 
-    float leftWeight = OCCULT_RM_67_PaletteWeight(leftColor, centerLuma);
-    float rightWeight = OCCULT_RM_67_PaletteWeight(rightColor, centerLuma);
-    float upWeight = OCCULT_RM_67_PaletteWeight(upColor, centerLuma);
-    float downWeight = OCCULT_RM_67_PaletteWeight(downColor, centerLuma);
+    float leftWeight = OCCULT_RM_67_PaletteWeight(
+        leftColor, sourceColor, centerLuma);
+    float rightWeight = OCCULT_RM_67_PaletteWeight(
+        rightColor, sourceColor, centerLuma);
+    float upWeight = OCCULT_RM_67_PaletteWeight(
+        upColor, sourceColor, centerLuma);
+    float downWeight = OCCULT_RM_67_PaletteWeight(
+        downColor, sourceColor, centerLuma);
 
     float bestWeight = leftWeight;
     float3 strongestColor = leftColor;
+    float runnerWeight = 0.0;
+    float3 runnerColor = sourceColor;
     if (rightWeight > bestWeight)
     {
+        runnerWeight = bestWeight;
+        runnerColor = strongestColor;
         bestWeight = rightWeight;
         strongestColor = rightColor;
     }
+    else
+    {
+        runnerWeight = rightWeight;
+        runnerColor = rightColor;
+    }
     if (upWeight > bestWeight)
     {
+        runnerWeight = bestWeight;
+        runnerColor = strongestColor;
         bestWeight = upWeight;
         strongestColor = upColor;
     }
+    else if (upWeight > runnerWeight)
+    {
+        runnerWeight = upWeight;
+        runnerColor = upColor;
+    }
     if (downWeight > bestWeight)
     {
+        runnerWeight = bestWeight;
+        runnerColor = strongestColor;
         bestWeight = downWeight;
         strongestColor = downColor;
+    }
+    else if (downWeight > runnerWeight)
+    {
+        runnerWeight = downWeight;
+        runnerColor = downColor;
     }
 
     paletteColor = sourceColor;
     if (bestWeight > 0.000001)
     {
-        paletteColor = strongestColor;
+        float tieWindow = max(bestWeight * 0.08, 0.002);
+        float tiedEvidence = 1.0 - saturate(
+            (bestWeight - runnerWeight) * rcp(tieWindow));
+        float candidateDisagreement = saturate(
+            length(strongestColor - runnerColor));
+        float ambiguity = saturate(
+            tiedEvidence * candidateDisagreement);
+        paletteColor = lerp(strongestColor, sourceColor, ambiguity);
+        paletteStrength = saturate(bestWeight * 3.0) *
+            (1.0 - ambiguity);
     }
     paletteColor = saturate(paletteColor);
-    paletteStrength = saturate(bestWeight * 3.0);
+    if (bestWeight <= 0.000001)
+    {
+        paletteStrength = 0.0;
+    }
 }
 
 float OCCULT_RM_67_HighlightProtection(float luma)
@@ -339,8 +411,7 @@ float3 OCCULT_RM_67_Revive(
     float recoveryHue,
     float sourceHarmonySupport,
     float sourceVibrancyDrive,
-    float invigorateMask,
-    float protection)
+    float invigorateMask)
 {
     float3 toned = OCCULT_RM_67_TonePreserve(sourceColor);
     float safeInvigorate = saturate(invigorateMask);
@@ -350,7 +421,7 @@ float3 OCCULT_RM_67_Revive(
     float mutedMask = 1.0 - tonedHSV.y;
     float vibranceMask = 1.0 - saturate(tonedHSV.y * rcp(max(tonedHSV.z, 0.000001)));
     float neutralSurface = (1.0 - saturate(sourceChroma * rcp(0.12))) * smoothstep(0.28, 0.92, sourceHSV.z);
-    float neutralGuard = saturate(neutralSurface * (0.55 + protection * 0.45));
+    float neutralGuard = saturate(neutralSurface);
     float harmonySupport = saturate(sourceHarmonySupport) *
         (1.0 - neutralGuard);
     float harmonyGuidance = saturate(OCCULT_RM_67_SchemePull);
@@ -411,25 +482,43 @@ float3 OCCULT_RM_67_Revive(
     revived = lerp(revived, OCCULT_RM_67_WarmCool(revived), safeInvigorate);
     float3 neutralBase = lerp(toned, sourceColor, 0.70);
     revived = lerp(revived, neutralBase, neutralGuard * 0.88);
-    return lerp(sourceColor, revived, saturate(protection * safeInvigorate));
+    return lerp(sourceColor, revived, safeInvigorate);
 }
 
 float3 OCCULT_RM_67_DegradeColor(
     float3 sourceColor,
     float harmonySupport,
     float vibrancyDrive,
-    float admissionMask,
-    float protection)
+    float admissionMask)
 {
     float sourceLuma = OCCULT_RM_Luma(sourceColor);
     float admittedEvidence = saturate(max(
         max(harmonySupport, vibrancyDrive),
         admissionMask));
-    float highlightAuthority = lerp(0.55, 1.0, saturate(protection));
     float degradation = saturate(
-        (0.58 + admittedEvidence * 0.34) *
-        highlightAuthority);
+        0.58 + admittedEvidence * 0.34);
     return saturate(lerp(sourceColor, sourceLuma.xxx, degradation));
+}
+
+float OCCULT_RM_67_InterleavedGradientNoise(float2 pixelPosition)
+{
+    return frac(
+        52.9829189 *
+        frac(dot(pixelPosition, float2(0.06711056, 0.00583715))));
+}
+
+float3 OCCULT_RM_67_ApplyOutputDither(
+    float3 color,
+    float2 pixelPosition,
+    float outputAuthority)
+{
+    float noise =
+        OCCULT_RM_67_InterleavedGradientNoise(pixelPosition) - 0.5;
+    float amplitude =
+        saturate(OCCULT_RM_67_OutputDither) *
+        saturate(outputAuthority) *
+        rcp(255.0);
+    return saturate(color + noise.xxx * amplitude);
 }
 
 float4 OCCULT_RM_67_PS(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Target
@@ -460,12 +549,12 @@ float4 OCCULT_RM_67_PS(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Targ
 
     float muddySaturation = 1.0 - saturate(chroma * rcp(max(OCCULT_RM_67_MudSaturationCeiling, 0.0001)));
     float muddyFlatness = 1.0 - saturate(localContrast * rcp(max(OCCULT_RM_67_MudContrastCeiling, 0.0001)));
-    float mudMask = saturate(muddySaturation * muddyFlatness * midMask * protection);
+    float mudMask = saturate(muddySaturation * muddyFlatness * midMask);
 
     float lowSatRecovery = 1.0 - saturate(chroma * rcp(max(OCCULT_RM_67_MudSaturationCeiling * 1.35, 0.0001)));
     float existingColor = OCCULT_RM_ChromaKeep(chroma, 0.015);
     float popContrast = saturate(localContrast * rcp(max(OCCULT_RM_67_MudContrastCeiling * 1.45, 0.0001)));
-    float invigorateMask = saturate(max(existingColor * 0.35, lowSatRecovery) * (0.65 + midMask * 0.45) * (0.85 + popContrast * 0.40) * protection);
+    float invigorateMask = saturate(max(existingColor * 0.35, lowSatRecovery) * (0.65 + midMask * 0.45) * (0.85 + popContrast * 0.40));
     float localColorAuthority = saturate(max(
         existingColor,
         OCCULT_RM_67_HueEvidence(localPalette) *
@@ -506,8 +595,7 @@ float4 OCCULT_RM_67_PS(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Targ
             sourceColor,
             harmonySupport,
             vibrancyDrive,
-            reviveMask,
-            protection);
+            reviveMask);
     }
     else
     {
@@ -516,8 +604,7 @@ float4 OCCULT_RM_67_PS(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Targ
             recoveryHue,
             harmonySupport,
             vibrancyDrive,
-            reviveMask,
-            protection);
+            reviveMask);
 
         float2 splitDir = uvSafe - float2(0.5, 0.5);
         float splitLen = max(length(splitDir), 0.0001);
@@ -533,21 +620,27 @@ float4 OCCULT_RM_67_PS(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Targ
             recoveryHue,
             harmonySupport,
             vibrancyDrive * 0.35,
-            reviveMask,
-            protection);
+            reviveMask);
         splitColor = lerp(splitRevived, splitSource, mudColorHold);
 
-        float splitBlend = saturate(mudMask * OCCULT_RM_67_ChromaticSplitBlend * protection);
+        float splitBlend = saturate(mudMask * OCCULT_RM_67_ChromaticSplitBlend);
         colorResult = OCCULT_RM_67_PeakLimit(lerp(revived, splitColor, splitBlend), 0.84, 1.10);
     }
-    float3 finalColor = colorResult;
+    float masterStrength = saturate(max(OCCULT_RM_67_ColorStrength, 0.0));
+    float outputAuthority = saturate(masterStrength * protection);
+    float3 finalColor = lerp(sourceColor, colorResult, outputAuthority);
 
     if (OCCULT_RM_67_View == 0)
     {
-        return float4(finalColor, 1.0);
+        return float4(
+            OCCULT_RM_67_ApplyOutputDither(
+                finalColor,
+                pos.xy,
+                outputAuthority),
+            1.0);
     }
 
-    float3 debugColor = (OCCULT_RM_67_InvertColorRecovery != 0) ? colorResult : revived;
+    float3 debugColor = finalColor;
     if (OCCULT_RM_67_View == 2) debugColor = mudMask.xxx;
     if (OCCULT_RM_67_View == 3) debugColor = invigorateMask.xxx;
     if (OCCULT_RM_67_View == 4) debugColor = localContrast.xxx;

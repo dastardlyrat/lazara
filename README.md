@@ -73,22 +73,29 @@ Second user-supplied scene with a hard 50/50 center split.
 
 - identifies muted, locally flat regions without relying on a fixed color;
 - selects the strongest nearby chromatic sample that remains compatible in
-  brightness;
+  brightness and chromatic distance;
+- suppresses palette authority when equally weighted neighbors disagree,
+  rather than allowing sample order to choose a direction;
 - recognizes analogous, complementary, triadic and split-complement color
   relationships;
 - strengthens an observed hue or gently migrates a weak non-neutral hue toward
   accepted local evidence;
 - protects neutral surfaces and bright highlights;
 - reduces luma drift during saturation recovery after tone shaping;
+- limits out-of-range chroma against explicit luma-centered channel headroom;
 - limits chromatic separation to admitted muddy regions;
+- can add optional bounded output dithering for normalized SDR output;
 - exposes the masks and evidence used by the decision.
 
 ## Processing path
 
 `OCCULT_lazara` uses the current image and four immediate color neighbors.
-It weights nearby chromatic evidence by brightness agreement, selects one
-observed palette sample, and derives local contrast, muted-region admission,
-harmony support, vibrancy, and permitted hue migration from that context.
+It weights nearby chromatic evidence by brightness agreement and an additional
+chromatic-boundary guard, selects one observed palette sample, and derives
+local contrast, muted-region admission, harmony support, vibrancy, and
+permitted hue migration from that context. If two strongest candidates have
+equal evidence but disagree in color, their palette authority is suppressed
+instead of being decided by left/right/up/down evaluation order.
 Harmony changes recovery strength; the separate `Muted Hue Migration` control
 allows a weak non-neutral hue to move toward the accepted local sample.
 
@@ -102,10 +109,16 @@ Current image + four neighbors
 ```
 
 Recovery includes tone contrast, partial luma restoration, optional manual
-temperature bias, and output limiting. It therefore does not promise exact
-preservation of the original frame's brightness. Degradation instead blends
-the source toward its own luma and bypasses the revival and chromatic-split
-branches. `Enable lazara = Off` returns the sampled source before either mode.
+temperature bias, and luma-centered gamut limiting. It therefore does not
+promise exact preservation of the original frame's brightness. Degradation
+instead blends the source toward its own luma and bypasses the revival and
+chromatic-split branches. `Enable lazara = Off` and `Color Strength = 0`
+return the sampled source. Highlight protection is applied once at the final
+effect blend rather than being compounded through intermediate masks.
+
+The compatibility path is explicitly scoped to normalized SDR backbuffer RGB.
+No transfer function or HDR color-space contract is inferred. `Output Dither`
+is optional, defaults to zero, and is bounded below one 8-bit code value.
 
 `View = Color Result` shows the pre-split recovery candidate in recovery mode,
 or the degradation candidate in degradation mode. `Final Composite` includes
@@ -158,6 +171,7 @@ package uses its own saved settings.
 | Harmony Guidance | 0.24 | Controls how strongly harmony guides recovery strength. |
 | Harmony Tolerance | 0.09 | Width of the accepted color-relationship bands. |
 | Highlight Protect | 0.60 | Reduces reconstruction in bright highlights. |
+| Output Dither | 0.00 | Optional bounded spatial dither for the final normalized SDR result. |
 
 Mud targeting and chromatic-split controls are available for narrower tuning.
 `View` exposes the selected color result, masks, local palette, harmony support,
@@ -196,6 +210,15 @@ this README refresh does not rerun or promote them:
   chroma and preserved weighted luma;
 - package-only preprocessing against the bundled header tree.
 
+The 4 December 2026 correction additionally records:
+
+- 9/9 deterministic source/model checks passing for gamut headroom, chromatic
+  boundary weighting, equal-evidence ambiguity, zero-strength identity,
+  one-time highlight protection, bounded optional dithering, sample-site
+  budget, required source contracts, and balanced delimiters;
+- complete include preprocessing through DXC with the bundled header tree;
+- unchanged physical color-sample-site count: eight.
+
 Still required for promotion:
 
 - live ReShade compilation with warning review;
@@ -209,7 +232,9 @@ shader identity. It did not run a new ReShade compilation, GPU performance
 measurement, or visual acceptance session.
 
 The detailed evidence and stop conditions are recorded in
-[`docs/VALIDATION.md`](docs/VALIDATION.md).
+[`docs/VALIDATION.md`](docs/VALIDATION.md). The current correction inventory,
+claim ledger, rollback and limits are in
+[`docs/LAZARA_CORRECTION_2026-12-04.md`](docs/LAZARA_CORRECTION_2026-12-04.md).
 
 ## Work on Lazara
 
