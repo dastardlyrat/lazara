@@ -36,6 +36,35 @@ depth, normal, segmentation, or material input, same-luma/similar-color
 surfaces can remain indistinguishable. HDR processing, colorimetric accuracy,
 GPU cost and visual benefit remain unresolved.
 
+## 2026-12-04 invariant upgrade
+
+A second discriminator found that the initial strongest/runner-up correction
+did not cover four-way equal evidence: red/red/blue/blue could still select the
+color occupying the first pair of sample positions. A separate CPU
+transcription of the current defaults showed that the soft neutral guard could
+leave measurable red chroma on uniform gray inputs.
+
+The upgrade therefore:
+
+- replaces strongest/runner-up selection with a weighted mean of all four
+  cardinal neighbors;
+- computes weighted RGB dispersion and reduces palette authority as the local
+  candidates disagree;
+- applies an explicit final neutral-axis projection after the recovery,
+  degradation and chromatic-split branches;
+- adds an optional source-purity threshold that gives qualifying pixels zero
+  effect and dither authority;
+- preserves the existing four-neighbor context, single pass, prior controls
+  and eight physical color-load sites.
+
+The expanded deterministic suite passes 12/12 checks. It includes all 24
+positional permutations of a red/red/blue/blue equal-evidence field, all 24
+permutations of an unequal weighted field, and five uniform-gray cases that
+failed the earlier soft-guard model. It also checks the pure-color threshold at
+disabled, below-threshold, boundary and fully saturated values, including exact
+source return. These are source/model checks, not a live ReShade compile or
+visual result.
+
 ## Previous behavior
 
 The previous implementation explicitly:
@@ -166,6 +195,10 @@ Passed:
 - red/brown penalty and earth-bias functions removed;
 - source hue remains the recovered HSV hue;
 - local palette and harmony helpers have resolved call sites;
+- local palette aggregation is invariant under all tested four-candidate
+  permutations;
+- the final production color passes through the neutral-axis invariant after
+  recovery, degradation and chromatic splitting;
 - absolute-hue rotation checks return identical support for the same analogous,
   triadic, split-complement, and complementary offsets across the hue wheel;
 - dominance checks preserve green, red, and blue source families independently;

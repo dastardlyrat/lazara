@@ -72,15 +72,19 @@ Second user-supplied scene with a hard 50/50 center split.
 ## What it does
 
 - identifies muted, locally flat regions without relying on a fixed color;
-- selects the strongest nearby chromatic sample that remains compatible in
-  brightness and chromatic distance;
-- suppresses palette authority when equally weighted neighbors disagree,
+- combines all four nearby chromatic samples through order-independent weights
+  based on brightness and chromatic distance;
+- suppresses palette authority as weighted local colors become dispersed,
   rather than allowing sample order to choose a direction;
 - recognizes analogous, complementary, triadic and split-complement color
   relationships;
 - strengthens an observed hue or gently migrates a weak non-neutral hue toward
   accepted local evidence;
-- protects neutral surfaces and bright highlights;
+- projects fully neutral source pixels back onto the neutral axis after all
+  recovery, degradation and chromatic-split work;
+- can return highly saturated source pixels unchanged at a user-selected
+  HSV-style purity threshold;
+- protects bright highlights;
 - reduces luma drift during saturation recovery after tone shaping;
 - limits out-of-range chroma against explicit luma-centered channel headroom;
 - limits chromatic separation to admitted muddy regions;
@@ -91,13 +95,13 @@ Second user-supplied scene with a hard 50/50 center split.
 
 `OCCULT_lazara` uses the current image and four immediate color neighbors.
 It weights nearby chromatic evidence by brightness agreement and an additional
-chromatic-boundary guard, selects one observed palette sample, and derives
-local contrast, muted-region admission, harmony support, vibrancy, and
-permitted hue migration from that context. If two strongest candidates have
-equal evidence but disagree in color, their palette authority is suppressed
-instead of being decided by left/right/up/down evaluation order.
+chromatic-boundary guard, then builds a weighted four-neighbor palette mean.
+Weighted color dispersion reduces the authority of conflicting neighborhoods
+without selecting a winner by left/right/up/down evaluation order. Local
+contrast, muted-region admission, harmony support, vibrancy, and permitted hue
+migration are derived from that context.
 Harmony changes recovery strength; the separate `Muted Hue Migration` control
-allows a weak non-neutral hue to move toward the accepted local sample.
+allows a weak non-neutral hue to move toward the accepted local aggregate.
 
 ```text
 Current image + four neighbors
@@ -113,15 +117,19 @@ temperature bias, and luma-centered gamut limiting. It therefore does not
 promise exact preservation of the original frame's brightness. Degradation
 instead blends the source toward its own luma and bypasses the revival and
 chromatic-split branches. `Enable lazara = Off` and `Color Strength = 0`
-return the sampled source. Highlight protection is applied once at the final
-effect blend rather than being compounded through intermediate masks.
+return the sampled source. A final neutral-axis projection prevents an
+achromatic source pixel from acquiring chroma even when artistic or split
+branches produce a colored candidate. Highlight protection is applied once at
+the final effect blend rather than being compounded through intermediate masks.
+When `Pure Color Protect Threshold (%)` is nonzero, source pixels at or above
+that RGB saturation threshold receive zero effect and dither authority.
 
 The compatibility path is explicitly scoped to normalized SDR backbuffer RGB.
 No transfer function or HDR color-space contract is inferred. `Output Dither`
 is optional, defaults to zero, and is bounded below one 8-bit code value.
 
-`View = Color Result` shows the pre-split recovery candidate in recovery mode,
-or the degradation candidate in degradation mode. `Final Composite` includes
+`View = Color Result` shows the selected final color result without output
+dither. `Final Composite` includes
 the recovery mode's final split blend and limiting. Diagnostic exposure,
 gamma, and visibility processing apply only to non-final views.
 
@@ -172,11 +180,12 @@ package uses its own saved settings.
 | Harmony Tolerance | 0.09 | Width of the accepted color-relationship bands. |
 | Highlight Protect | 0.60 | Reduces reconstruction in bright highlights. |
 | Output Dither | 0.00 | Optional bounded spatial dither for the final normalized SDR result. |
+| Pure Color Protect Threshold (%) | 0.00 | Optional HSV-style source-saturation threshold; qualifying pixels return the source exactly. Zero disables it. |
 
 Mud targeting and chromatic-split controls are available for narrower tuning.
 `View` exposes the selected color result, masks, local palette, harmony support,
-vibrancy drive and hue migration. The debug visibility controls affect those
-diagnostic views only.
+vibrancy drive, hue migration and pure-color protection. The debug visibility
+controls affect those diagnostic views only.
 
 ## Repository layout
 
@@ -218,6 +227,17 @@ The 4 December 2026 correction additionally records:
   budget, required source contracts, and balanced delimiters;
 - complete include preprocessing through DXC with the bundled header tree;
 - unchanged physical color-sample-site count: eight.
+
+The invariant upgrade on the same date additionally records:
+
+- 12/12 deterministic source/model checks passing;
+- all 24 red/red/blue/blue positional permutations producing one symmetric
+  result with conflicting authority suppressed;
+- all 24 permutations of an unequal four-color field producing one result;
+- exact neutral-axis output for five previously discriminating gray cases;
+- exact source return at and above the optional pure-color threshold, with the
+  option disabled by default;
+- unchanged single-pass and eight-site sampling structure.
 
 Still required for promotion:
 

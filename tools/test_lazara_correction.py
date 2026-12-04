@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic checks for the 2026-12-04 Lazara correction.
+"""Deterministic checks for the 2026-12-04 Lazara correction and upgrade.
 
 These checks model bounded scalar/color invariants and inspect the source shape.
 They do not compile ReShade FX, measure GPU cost, or establish visual quality.
@@ -8,6 +8,7 @@ They do not compile ReShade FX, measure GPU cost, or establish visual quality.
 from __future__ import annotations
 
 import json
+import itertools
 import math
 import re
 from pathlib import Path
@@ -71,29 +72,55 @@ def palette_weight(
     return chroma(color) * (0.20 + agreement * 0.80) * (0.35 + boundary * 0.65)
 
 
-def tie_result(
+def symmetric_palette_result(
     source: tuple[float, float, float],
     candidates: list[tuple[tuple[float, float, float], float]],
 ) -> tuple[tuple[float, float, float], float]:
-    strongest_color, best_weight = candidates[0]
-    runner_color, runner_weight = source, 0.0
-    for color, weight in candidates[1:]:
-        if weight > best_weight:
-            runner_color, runner_weight = strongest_color, best_weight
-            strongest_color, best_weight = color, weight
-        elif weight > runner_weight:
-            runner_color, runner_weight = color, weight
-    if best_weight <= 1.0e-6:
+    total_weight = sum(weight for _, weight in candidates)
+    if total_weight <= 1.0e-6:
         return source, 0.0
-    tie_window = max(best_weight * 0.08, 0.002)
-    tied = 1.0 - saturate((best_weight - runner_weight) / tie_window)
-    disagreement = saturate(color_distance(strongest_color, runner_color))
-    ambiguity = saturate(tied * disagreement)
-    palette = tuple(
-        strongest + (center - strongest) * ambiguity
-        for strongest, center in zip(strongest_color, source)
+    palette_mean = tuple(
+        sum(color[channel] * weight for color, weight in candidates) / total_weight
+        for channel in range(3)
     )
-    return palette, saturate(best_weight * 3.0) * (1.0 - ambiguity)
+    dispersion = (
+        sum(
+            color_distance(color, palette_mean) * weight
+            for color, weight in candidates
+        )
+        / total_weight
+        * 0.57735026919
+    )
+    ambiguity = smoothstep(0.10, 0.32, dispersion)
+    palette = tuple(
+        mean + (center - mean) * ambiguity
+        for mean, center in zip(palette_mean, source)
+    )
+    return palette, saturate(total_weight * 0.75) * (1.0 - ambiguity)
+
+
+def preserve_neutral_axis(
+    source: tuple[float, float, float],
+    candidate: tuple[float, float, float],
+) -> tuple[float, float, float]:
+    neutral_axis = 1.0 - smoothstep(0.002, 0.020, chroma(source))
+    candidate_luma = saturate(luma(candidate))
+    return tuple(
+        changed + (candidate_luma - changed) * neutral_axis
+        for changed in candidate
+    )
+
+
+def pure_color_protection(
+    source: tuple[float, float, float], threshold_percent: float
+) -> float:
+    if threshold_percent <= 0.0:
+        return 0.0
+    peak = max(source)
+    floor_value = min(source)
+    purity = saturate((peak - floor_value) / peak) if peak > 1.0e-6 else 0.0
+    threshold = saturate(threshold_percent * 0.01)
+    return 1.0 if purity >= threshold else 0.0
 
 
 def main() -> int:
@@ -106,7 +133,11 @@ def main() -> int:
     required_tokens = [
         "OCCULT_RM_67_OutputDither",
         "chromaticBoundaryAgreement",
-        "runnerWeight",
+        "weightedColorSum",
+        "paletteDispersion",
+        "OCCULT_RM_67_PreserveNeutralAxis",
+        "OCCULT_RM_67_PureColorProtectPercent",
+        "OCCULT_RM_67_PureColorProtection",
         "headroomScale",
         "outputAuthority",
         "OCCULT_RM_67_ApplyOutputDither",
@@ -148,16 +179,101 @@ def main() -> int:
     neutral = (0.5, 0.5, 0.5)
     red = (0.9, 0.1, 0.1)
     blue = (0.1, 0.1, 0.9)
-    permutations = [
-        [(red, 0.5), (blue, 0.5), (neutral, 0.0), (neutral, 0.0)],
-        [(blue, 0.5), (red, 0.5), (neutral, 0.0), (neutral, 0.0)],
+    equal_candidates = [(red, 0.5), (red, 0.5), (blue, 0.5), (blue, 0.5)]
+    equal_permutations = list(itertools.permutations(equal_candidates))
+    tie_outputs = [
+        symmetric_palette_result(neutral, list(case))
+        for case in equal_permutations
     ]
-    tie_outputs = [tie_result(neutral, case) for case in permutations]
-    tie_pass = all(
+    tie_pass = len(tie_outputs) == 24 and all(
         color_distance(palette, neutral) <= EPSILON and strength <= EPSILON
         for palette, strength in tie_outputs
     )
-    check("equal_evidence_ambiguity", tie_pass, f"outputs={tie_outputs}")
+    check(
+        "four_way_equal_evidence_ambiguity",
+        tie_pass,
+        f"permutations={len(tie_outputs)} unique_outputs={len(set(tie_outputs))}",
+    )
+
+    weighted_candidates = [
+        (red, 0.61),
+        (blue, 0.29),
+        ((0.1, 0.8, 0.2), 0.17),
+        ((0.7, 0.6, 0.2), 0.08),
+    ]
+    weighted_outputs = [
+        symmetric_palette_result(neutral, list(case))
+        for case in itertools.permutations(weighted_candidates)
+    ]
+    reference_palette, reference_strength = weighted_outputs[0]
+    order_independent = all(
+        color_distance(palette, reference_palette) <= EPSILON
+        and abs(strength_value - reference_strength) <= EPSILON
+        for palette, strength_value in weighted_outputs
+    )
+    check(
+        "palette_order_independence",
+        order_independent,
+        f"permutations={len(weighted_outputs)} reference={weighted_outputs[0]}",
+    )
+
+    neutral_candidates = [
+        (0.073543, 0.066180, 0.066180),
+        (0.250944, 0.221338, 0.221338),
+        (0.503862, 0.497461, 0.497461),
+        (0.763675, 0.755832, 0.755832),
+        (0.906427, 0.905894, 0.905894),
+    ]
+    neutral_sources = [(level, level, level) for level in (0.10, 0.25, 0.50, 0.75, 0.90)]
+    neutral_outputs = [
+        preserve_neutral_axis(original, changed)
+        for original, changed in zip(neutral_sources, neutral_candidates)
+    ]
+    final_neutral_call = re.search(
+        r"colorResult\s*=\s*OCCULT_RM_67_PreserveNeutralAxis\s*\(\s*"
+        r"sourceColor\s*,\s*colorResult\s*\)\s*;",
+        source,
+    )
+    max_neutral_chroma = max(chroma(color) for color in neutral_outputs)
+    check(
+        "neutral_axis_invariant",
+        final_neutral_call is not None and max_neutral_chroma <= EPSILON,
+        f"cases={len(neutral_outputs)} max_chroma={max_neutral_chroma:.12f}",
+    )
+
+    purity_cases = [
+        ((1.0, 0.0, 0.0), 0.0, 0.0),
+        ((1.0, 0.0, 0.0), 100.0, 1.0),
+        ((1.0, 0.2, 0.2), 80.0, 1.0),
+        ((1.0, 0.21, 0.21), 80.0, 0.0),
+        ((0.5, 0.5, 0.5), 1.0, 0.0),
+    ]
+    purity_outputs = [
+        pure_color_protection(color, threshold)
+        for color, threshold, _ in purity_cases
+    ]
+    purity_expected = [expected for _, _, expected in purity_cases]
+    protected_source = (1.0, 0.2, 0.2)
+    protected_candidate = (0.4, 0.9, 0.1)
+    protected_mask = pure_color_protection(protected_source, 80.0)
+    protected_authority = 1.0 * (1.0 - protected_mask)
+    protected_final = tuple(
+        original + (changed - original) * protected_authority
+        for original, changed in zip(protected_source, protected_candidate)
+    )
+    pure_default = re.search(
+        r"uniform float OCCULT_RM_67_PureColorProtectPercent[\s\S]*?>\s*=\s*([0-9.]+);",
+        source,
+    )
+    check(
+        "pure_color_threshold_protection",
+        purity_outputs == purity_expected
+        and protected_final == protected_source
+        and pure_default is not None
+        and float(pure_default.group(1)) == 0.0
+        and "(1.0 - pureColorProtection)" in source,
+        f"cases={purity_outputs} protected_final={protected_final} default=0",
+    )
 
     source_color = (0.21, 0.43, 0.65)
     candidate = (0.95, 0.12, 0.48)
@@ -175,12 +291,16 @@ def main() -> int:
         f"final={final} dither_amplitude={dither_amplitude}",
     )
 
-    code_without_line_comments = re.sub(r"//.*", "", source)
-    protection_uses = len(re.findall(r"\bprotection\b", code_without_line_comments))
+    highlight_helper_uses = len(
+        re.findall(r"\bOCCULT_RM_67_HighlightProtection\s*\(", source)
+    )
+    highlight_authority_uses = len(
+        re.findall(r"saturate\s*\(\s*masterStrength\s*\*\s*protection\s*\)", source)
+    )
     check(
         "single_highlight_application",
-        protection_uses == 2,
-        f"protection_token_uses={protection_uses}",
+        highlight_helper_uses == 2 and highlight_authority_uses == 1,
+        f"helper_definition_and_call={highlight_helper_uses} authority_uses={highlight_authority_uses}",
     )
 
     default_dither = re.search(
