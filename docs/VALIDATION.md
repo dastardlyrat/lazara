@@ -1,7 +1,7 @@
 # Lazara Source-Derived Color-Theory Recovery
 
 - **Date:** 2026-07-23
-- **Updated:** 2026-10-27
+- **Updated:** 2026-12-04
 - **Artifact:** `effects/OCCULT_lazara.fx`
 **State:** Implemented in the published shader source; static checks passed; live
 ReShade compile and visual validation pending
@@ -11,6 +11,30 @@ ReShade compile and visual validation pending
 Color recovery must not liven an image by preferring a fixed hue family such as
 green. It should decide recovery strength from the colors already present and
 their color-theory relationship to the nearby image palette.
+
+## 2026-12-04 comparative-assessment corrections
+
+The current correction responds to the preliminary weaknesses recorded in the
+Ethical & Intellectual Theory ReShade outreach assessment without treating the
+assessment as independent attestation.
+
+- palette weights now include a chromatic-distance boundary guard in addition
+  to luma agreement;
+- equally weighted but chromatically conflicting strongest candidates suppress
+  local palette authority instead of inheriting left/right/up/down order;
+- output limiting computes positive and negative channel headroom around the
+  current luma and scales chroma into that headroom;
+- `Color Strength = 0` is a true final identity in both recovery and
+  degradation modes, including a zero dither amplitude;
+- highlight protection is applied once at the final source/result blend;
+- optional final-output dithering is available and defaults to zero;
+- the shader states its normalized-SDR compatibility boundary rather than
+  implying an unverified transfer-function or HDR contract.
+
+The chromatic boundary guard is not a material classifier. Without an admitted
+depth, normal, segmentation, or material input, same-luma/similar-color
+surfaces can remain indistinguishable. HDR processing, colorimetric accuracy,
+GPU cost and visual benefit remain unresolved.
 
 ## Previous behavior
 
@@ -167,6 +191,16 @@ Published effect SHA-256:
 
 `4FE2A7052AD4CBFB3DE94BA179803A94AAAF0C4D0EE4AE12944BA6E9F8FB4DD9`
 
+That hash identifies the prior published implementation. The 4 December 2026
+working correction has SHA-256:
+
+`FCD17D81FA5CF9F0438AA6B0039391419B8AF090A036BDEF0ABD72A016E3C593`
+
+Correction validation passed 9/9 deterministic checks in
+`tools/test_lazara_correction.py`, and the complete include tree preprocessed
+through DXC using `__RESHADE__=60000`. These are local source/model and
+preprocessor results, not live ReShade compilation or visual proof.
+
 ## Validation boundary
 
 The reviewed build environment contained a usable ReShade header kit and the
@@ -182,9 +216,14 @@ the actual ReShade log.
 1. Compile `OCCULT_lazara.fx`.
    - Stop and record the first hard error or warning cluster.
 2. Set `Manual Temperature Bias = 0`.
+   - Set `Output Dither = 0` for direct before/after comparisons.
+   - Confirm `Color Strength = 0` is visually identical to the source before
+     assessing nonzero strengths.
 3. View `Local Palette`.
    - It should follow nearby scene colors rather than settling on one global
      hue.
+   - At a symmetric boundary with conflicting equal evidence, authority should
+     fall toward the source rather than choosing a screen direction.
 4. View `Harmony Support`.
    - It should be selective and grayscale.
    - A full white frame means the tolerance or palette evidence is too broad.
@@ -211,6 +250,10 @@ the actual ReShade log.
      surfaces.
    - No hue family should receive a systematic advantage unrelated to the local
      palette.
+   - Bright-highlight attenuation should not show the compounded falloff of the
+     prior implementation.
+   - Enable `Output Dither` only after the undithered comparison; inspect smooth
+     gradients at native resolution.
 11. Set `Invert Color Recovery = Degrade Color` and compare `Color Result` with
     `Final Composite`.
     - Both views should show the same intentional chroma loss.
@@ -231,3 +274,8 @@ Stop and log before tuning if:
 - the chromatic-split branch changes which colors are promoted;
 - degradation mode increases chroma, changes scene brightness structure, or
   leaves colored split fringes active.
+- `Color Strength = 0` differs from the source;
+- equal conflicting palette evidence consistently favors a screen direction;
+- gamut limiting introduces a visible luma step or hue inversion;
+- dithering produces visible fixed-pattern structure or exceeds the intended
+  sub-code-value amplitude.
