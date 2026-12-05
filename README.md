@@ -84,6 +84,8 @@ Second user-supplied scene with a hard 50/50 center split.
   recovery, degradation and chromatic-split work;
 - can return highly saturated source pixels unchanged at a user-selected
   HSV-style purity threshold;
+- can independently return low-purity source colors, dark luma ranges, and
+  light luma ranges unchanged;
 - protects bright highlights;
 - reduces luma drift during saturation recovery after tone shaping;
 - limits out-of-range chroma against explicit luma-centered channel headroom;
@@ -123,6 +125,11 @@ branches produce a colored candidate. Highlight protection is applied once at
 the final effect blend rather than being compounded through intermediate masks.
 When `Pure Color Protect Threshold (%)` is nonzero, source pixels at or above
 that RGB saturation threshold receive zero effect and dither authority.
+`Color Variance Protect Threshold (%)` protects the opposite, low-purity side.
+`Dark Range Protect (%)` protects luma from zero through the selected
+percentage, while `Light Range Protect (%)` protects the selected percentage
+downward from white. Any matching protection returns the sampled source. All
+four percentage controls use 0.1% increments and default to off.
 
 The compatibility path is explicitly scoped to normalized SDR backbuffer RGB.
 No transfer function or HDR color-space contract is inferred. `Output Dither`
@@ -181,11 +188,14 @@ package uses its own saved settings.
 | Highlight Protect | 0.60 | Reduces reconstruction in bright highlights. |
 | Output Dither | 0.00 | Optional bounded spatial dither for the final normalized SDR result. |
 | Pure Color Protect Threshold (%) | 0.00 | Optional HSV-style source-saturation threshold; qualifying pixels return the source exactly. Zero disables it. |
+| Color Variance Protect Threshold (%) | 0.00 | Protects source saturation at or below the chosen percentage—the low-purity opposite of pure-color protection. |
+| Dark Range Protect (%) | 0.00 | Protects luma from black through the selected percentage. |
+| Light Range Protect (%) | 0.00 | Protects the selected percentage of luma downward from white. |
 
 Mud targeting and chromatic-split controls are available for narrower tuning.
 `View` exposes the selected color result, masks, local palette, harmony support,
-vibrancy drive, hue migration and pure-color protection. The debug visibility
-controls affect those diagnostic views only.
+vibrancy drive, hue migration, each source-protection mask and their combined
+mask. The debug visibility controls affect those diagnostic views only.
 
 ## Repository layout
 
@@ -238,6 +248,14 @@ The invariant upgrade on the same date additionally records:
 - exact source return at and above the optional pure-color threshold, with the
   option disabled by default;
 - unchanged single-pass and eight-site sampling structure.
+
+The 5 December 2026 protection extension additionally records:
+
+- 14/14 deterministic source/model checks passing;
+- low-purity color-variance protection with fractional threshold coverage;
+- dark and light luma range protection at fractional boundaries;
+- 0.1% UI granularity for all four percentage protections;
+- exact source and zero-dither authority whenever any protection matches.
 
 Still required for promotion:
 

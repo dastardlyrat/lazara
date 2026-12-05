@@ -47,7 +47,16 @@ uniform float OCCULT_RM_67_OutputDither
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Output Dither"; ui_min = 0.00; ui_max = 1.00; ui_step = 0.01; ui_tooltip = "Adds bounded one-code-value spatial dither to the final SDR result. Zero preserves the historical undithered output."; > = 0.00;
 
 uniform float OCCULT_RM_67_PureColorProtectPercent
-< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Pure Color Protect Threshold (%)"; ui_min = 0.00; ui_max = 100.00; ui_step = 1.00; ui_tooltip = "Protects source RGB colors whose HSV-style saturation is at or above this percentage. Protected pixels return the source exactly, including zero output dither. Zero disables this protection."; > = 0.00;
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Pure Color Protect Threshold (%)"; ui_min = 0.00; ui_max = 100.00; ui_step = 0.10; ui_tooltip = "Protects source RGB colors whose HSV-style saturation is at or above this percentage. Protected pixels return the source exactly, including zero output dither. Zero disables this protection."; > = 0.00;
+
+uniform float OCCULT_RM_67_ColorVarianceProtectPercent
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Color Variance Protect Threshold (%)"; ui_min = 0.00; ui_max = 100.00; ui_step = 0.10; ui_tooltip = "Opposite side of Pure Color Protect: protects low-purity source RGB colors whose HSV-style saturation is at or below this percentage. Zero disables this protection."; > = 0.00;
+
+uniform float OCCULT_RM_67_DarkProtectRangePercent
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Dark Range Protect (%)"; ui_min = 0.00; ui_max = 100.00; ui_step = 0.10; ui_tooltip = "Protects the darkest selected percentage of normalized SDR source luma. Ten protects luma from zero through ten percent. Zero disables this protection."; > = 0.00;
+
+uniform float OCCULT_RM_67_LightProtectRangePercent
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Light Range Protect (%)"; ui_min = 0.00; ui_max = 100.00; ui_step = 0.10; ui_tooltip = "Protects the brightest selected percentage of normalized SDR source luma. Ten protects luma from ninety through one hundred percent. Zero disables this protection."; > = 0.00;
 
 uniform float OCCULT_RM_67_MudSaturationCeiling
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Mud Saturation Ceiling"; ui_min = 0.02; ui_max = 0.50; ui_step = 0.005; ui_tooltip = "Upper saturation limit for classifying a region as muddy. Lower values target only flatter neutrals; higher values reach further into dirty browns."; > = 0.18;
@@ -68,7 +77,7 @@ uniform float OCCULT_RM_67_ChromaticSplitBlend
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Chromatic Split Blend"; ui_min = 0.00; ui_max = 1.00; ui_step = 0.01; ui_tooltip = "Blend amount of the muddy-only chromatic aberration accent."; > = 0.40;
 
 uniform int OCCULT_RM_67_View
-< ui_type = "combo"; ui_category = "Occult Box / RM / lazara"; ui_label = "View"; ui_items = "Final Composite\0Color Result\0Mud Mask\0Invigorate Mask\0Local Contrast\0Chromatic Split Only\0Local Palette\0Harmony Support\0Vibrancy Drive\0Hue Migration\0Pure Color Protection\0"; ui_tooltip = "Shows the selected recovery or degradation result, masks, source-derived palette, harmony support, dominant-hue vibrancy, muted-hue migration, or pure-color protection."; > = 0;
+< ui_type = "combo"; ui_category = "Occult Box / RM / lazara"; ui_label = "View"; ui_items = "Final Composite\0Color Result\0Mud Mask\0Invigorate Mask\0Local Contrast\0Chromatic Split Only\0Local Palette\0Harmony Support\0Vibrancy Drive\0Hue Migration\0Pure Color Protection\0Color Variance Protection\0Dark Protection\0Light Protection\0Combined Source Protection\0"; ui_tooltip = "Shows the selected recovery or degradation result, masks, source-derived palette, harmony support, color protections, tonal protections, or their combined source-return mask."; > = 0;
 
 uniform int OCCULT_RM_67_DebugPostMode
 < ui_type = "combo"; ui_category = "Occult Box / RM / lazara"; ui_label = "Debug Visibility Mode"; ui_items = "Normal Adjusted\0Lift Floor\0Heat Luma\0Threshold Mask\0Invert\0"; ui_tooltip = "Post-processes non-final diagnostics for readability only."; > = 0;
@@ -244,6 +253,19 @@ float3 OCCULT_RM_67_HSVtoRGB(float3 hsv)
     return hsv.z * lerp(1.0.xxx, saturate(p - 1.0), hsv.y);
 }
 
+float OCCULT_RM_67_SourcePurity(float3 sourceColor)
+{
+    float peak = max(
+        sourceColor.r,
+        max(sourceColor.g, sourceColor.b));
+    float floorValue = min(
+        sourceColor.r,
+        min(sourceColor.g, sourceColor.b));
+    return (peak > 0.000001)
+        ? saturate((peak - floorValue) * rcp(peak))
+        : 0.0;
+}
+
 float OCCULT_RM_67_PureColorProtection(float3 sourceColor)
 {
     float thresholdPercent = max(
@@ -254,17 +276,52 @@ float OCCULT_RM_67_PureColorProtection(float3 sourceColor)
         return 0.0;
     }
 
-    float peak = max(
-        sourceColor.r,
-        max(sourceColor.g, sourceColor.b));
-    float floorValue = min(
-        sourceColor.r,
-        min(sourceColor.g, sourceColor.b));
-    float purity = (peak > 0.000001)
-        ? saturate((peak - floorValue) * rcp(peak))
-        : 0.0;
+    float purity = OCCULT_RM_67_SourcePurity(sourceColor);
     float threshold = saturate(thresholdPercent * 0.01);
     return step(threshold, purity);
+}
+
+float OCCULT_RM_67_ColorVarianceProtection(float3 sourceColor)
+{
+    float thresholdPercent = max(
+        OCCULT_RM_67_ColorVarianceProtectPercent,
+        0.0);
+    if (thresholdPercent <= 0.0)
+    {
+        return 0.0;
+    }
+
+    float purity = OCCULT_RM_67_SourcePurity(sourceColor);
+    float threshold = saturate(thresholdPercent * 0.01);
+    return step(purity, threshold);
+}
+
+float OCCULT_RM_67_DarkProtection(float sourceLuma)
+{
+    float rangePercent = max(
+        OCCULT_RM_67_DarkProtectRangePercent,
+        0.0);
+    if (rangePercent <= 0.0)
+    {
+        return 0.0;
+    }
+
+    float threshold = saturate(rangePercent * 0.01);
+    return step(saturate(sourceLuma), threshold);
+}
+
+float OCCULT_RM_67_LightProtection(float sourceLuma)
+{
+    float rangePercent = max(
+        OCCULT_RM_67_LightProtectRangePercent,
+        0.0);
+    if (rangePercent <= 0.0)
+    {
+        return 0.0;
+    }
+
+    float threshold = 1.0 - saturate(rangePercent * 0.01);
+    return step(threshold, saturate(sourceLuma));
 }
 
 float OCCULT_RM_67_HueDistance(float a, float b)
@@ -635,9 +692,16 @@ float4 OCCULT_RM_67_PS(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Targ
     float masterStrength = saturate(max(OCCULT_RM_67_ColorStrength, 0.0));
     float pureColorProtection =
         OCCULT_RM_67_PureColorProtection(sourceColor);
+    float colorVarianceProtection =
+        OCCULT_RM_67_ColorVarianceProtection(sourceColor);
+    float darkProtection = OCCULT_RM_67_DarkProtection(luma);
+    float lightProtection = OCCULT_RM_67_LightProtection(luma);
+    float sourceProtection = max(
+        max(pureColorProtection, colorVarianceProtection),
+        max(darkProtection, lightProtection));
     float outputAuthority =
         saturate(masterStrength * protection) *
-        (1.0 - pureColorProtection);
+        (1.0 - sourceProtection);
     float3 finalColor = lerp(sourceColor, colorResult, outputAuthority);
 
     if (OCCULT_RM_67_View == 0)
@@ -660,6 +724,10 @@ float4 OCCULT_RM_67_PS(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Targ
     if (OCCULT_RM_67_View == 8) debugColor = vibrancyDrive.xxx;
     if (OCCULT_RM_67_View == 9) debugColor = hueMigration.xxx;
     if (OCCULT_RM_67_View == 10) debugColor = pureColorProtection.xxx;
+    if (OCCULT_RM_67_View == 11) debugColor = colorVarianceProtection.xxx;
+    if (OCCULT_RM_67_View == 12) debugColor = darkProtection.xxx;
+    if (OCCULT_RM_67_View == 13) debugColor = lightProtection.xxx;
+    if (OCCULT_RM_67_View == 14) debugColor = sourceProtection.xxx;
 
     debugColor = MIXSR_DebugVisibilityPost(
         debugColor,

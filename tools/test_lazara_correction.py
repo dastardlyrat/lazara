@@ -123,6 +123,31 @@ def pure_color_protection(
     return 1.0 if purity >= threshold else 0.0
 
 
+def color_variance_protection(
+    source: tuple[float, float, float], threshold_percent: float
+) -> float:
+    if threshold_percent <= 0.0:
+        return 0.0
+    peak = max(source)
+    floor_value = min(source)
+    purity = saturate((peak - floor_value) / peak) if peak > 1.0e-6 else 0.0
+    threshold = saturate(threshold_percent * 0.01)
+    return 1.0 if purity <= threshold else 0.0
+
+
+def dark_range_protection(source_luma: float, range_percent: float) -> float:
+    if range_percent <= 0.0:
+        return 0.0
+    return 1.0 if saturate(source_luma) <= saturate(range_percent * 0.01) else 0.0
+
+
+def light_range_protection(source_luma: float, range_percent: float) -> float:
+    if range_percent <= 0.0:
+        return 0.0
+    threshold = 1.0 - saturate(range_percent * 0.01)
+    return 1.0 if saturate(source_luma) >= threshold else 0.0
+
+
 def main() -> int:
     source = SHADER.read_text(encoding="utf-8")
     checks: list[dict[str, object]] = []
@@ -138,6 +163,13 @@ def main() -> int:
         "OCCULT_RM_67_PreserveNeutralAxis",
         "OCCULT_RM_67_PureColorProtectPercent",
         "OCCULT_RM_67_PureColorProtection",
+        "OCCULT_RM_67_ColorVarianceProtectPercent",
+        "OCCULT_RM_67_ColorVarianceProtection",
+        "OCCULT_RM_67_DarkProtectRangePercent",
+        "OCCULT_RM_67_DarkProtection",
+        "OCCULT_RM_67_LightProtectRangePercent",
+        "OCCULT_RM_67_LightProtection",
+        "sourceProtection",
         "headroomScale",
         "outputAuthority",
         "OCCULT_RM_67_ApplyOutputDither",
@@ -271,8 +303,81 @@ def main() -> int:
         and protected_final == protected_source
         and pure_default is not None
         and float(pure_default.group(1)) == 0.0
-        and "(1.0 - pureColorProtection)" in source,
+        and "OCCULT_RM_67_PureColorProtection(sourceColor)" in source,
         f"cases={purity_outputs} protected_final={protected_final} default=0",
+    )
+
+    variance_cases = [
+        ((0.8, 0.64, 0.64), 0.0, 0.0),
+        ((0.8, 0.641, 0.641), 20.0, 1.0),
+        ((0.8, 0.6392, 0.6392), 20.0, 0.0),
+        ((1.0, 0.795, 0.795), 20.5, 1.0),
+        ((0.5, 0.5, 0.5), 0.1, 1.0),
+    ]
+    variance_outputs = [
+        color_variance_protection(color, threshold)
+        for color, threshold, _ in variance_cases
+    ]
+    variance_expected = [expected for _, _, expected in variance_cases]
+    variance_default = re.search(
+        r"uniform float OCCULT_RM_67_ColorVarianceProtectPercent[\s\S]*?>\s*=\s*([0-9.]+);",
+        source,
+    )
+    percent_steps = re.findall(
+        r"uniform float OCCULT_RM_67_(?:PureColorProtectPercent|ColorVarianceProtectPercent|DarkProtectRangePercent|LightProtectRangePercent)"
+        r"[\s\S]*?ui_step\s*=\s*([0-9.]+);",
+        source,
+    )
+    check(
+        "color_variance_threshold_protection",
+        variance_outputs == variance_expected
+        and variance_default is not None
+        and float(variance_default.group(1)) == 0.0
+        and len(percent_steps) == 4
+        and all(abs(float(step) - 0.10) <= EPSILON for step in percent_steps),
+        f"cases={variance_outputs} ui_steps={percent_steps} default=0",
+    )
+
+    dark_cases = [
+        (0.01, 0.0, 0.0),
+        (0.125, 12.5, 1.0),
+        (0.126, 12.5, 0.0),
+    ]
+    light_cases = [
+        (0.99, 0.0, 0.0),
+        (0.875, 12.5, 1.0),
+        (0.874, 12.5, 0.0),
+    ]
+    dark_outputs = [dark_range_protection(value, amount) for value, amount, _ in dark_cases]
+    light_outputs = [light_range_protection(value, amount) for value, amount, _ in light_cases]
+    dark_expected = [expected for _, _, expected in dark_cases]
+    light_expected = [expected for _, _, expected in light_cases]
+    combined_protection = max(
+        pure_color_protection((1.0, 0.2, 0.2), 90.0),
+        color_variance_protection((1.0, 0.2, 0.2), 10.0),
+        dark_range_protection(0.125, 12.5),
+        light_range_protection(0.125, 12.5),
+    )
+    combined_authority = 0.8 * (1.0 - combined_protection)
+    dark_default = re.search(
+        r"uniform float OCCULT_RM_67_DarkProtectRangePercent[\s\S]*?>\s*=\s*([0-9.]+);",
+        source,
+    )
+    light_default = re.search(
+        r"uniform float OCCULT_RM_67_LightProtectRangePercent[\s\S]*?>\s*=\s*([0-9.]+);",
+        source,
+    )
+    check(
+        "light_dark_range_protection",
+        dark_outputs == dark_expected
+        and light_outputs == light_expected
+        and combined_authority == 0.0
+        and dark_default is not None
+        and float(dark_default.group(1)) == 0.0
+        and light_default is not None
+        and float(light_default.group(1)) == 0.0
+        and "(1.0 - sourceProtection)" in source,
+        f"dark={dark_outputs} light={light_outputs} combined_authority={combined_authority}",
     )
 
     source_color = (0.21, 0.43, 0.65)

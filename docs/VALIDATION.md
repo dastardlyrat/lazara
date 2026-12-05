@@ -65,6 +65,29 @@ disabled, below-threshold, boundary and fully saturated values, including exact
 source return. These are source/model checks, not a live ReShade compile or
 visual result.
 
+## 2026-12-05 color-variance and tonal protection
+
+Three opt-in source-return masks extend the pure-color protection:
+
+- `Color Variance Protect Threshold (%)` protects source colors at or below the
+  selected HSV-style saturation percentage. This is the low-purity side of the
+  same source RGB measure used by pure-color protection; it is not a claim of
+  spectral or perceptual color purity.
+- `Dark Range Protect (%)` protects normalized SDR source luma from black
+  through the selected percentage.
+- `Light Range Protect (%)` protects the selected normalized SDR source-luma
+  percentage downward from white.
+
+All four percentage controls use 0.1% UI increments and default to zero/off.
+Their masks combine by maximum. Any match sets final effect and dither authority
+to zero, so the sampled source is returned exactly. Separate diagnostic views
+show pure color, color variance, dark, light and combined protection.
+
+The current deterministic suite passes 14/14 checks. New cases cover disabled,
+inside, outside, fractional and boundary behavior for low-purity and tonal
+protection, plus combined zero authority. These checks do not establish
+perceptual threshold quality or live ReShade behavior.
+
 ## Previous behavior
 
 The previous implementation explicitly:
