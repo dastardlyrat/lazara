@@ -49,14 +49,26 @@ uniform float OCCULT_RM_67_OutputDither
 uniform float OCCULT_RM_67_PureColorProtectPercent
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Pure Color Protect Threshold (%)"; ui_min = 0.00; ui_max = 100.00; ui_step = 0.10; ui_tooltip = "Protects source RGB colors whose HSV-style saturation is at or above this percentage. Protected pixels return the source exactly, including zero output dither. Zero disables this protection."; > = 0.00;
 
+uniform float OCCULT_RM_67_PureColorFeatherPercent
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Pure Color Feather (%)"; ui_min = 0.00; ui_max = 25.00; ui_step = 0.10; ui_tooltip = "Fades pure-color protection in below its threshold across this saturation width. Zero keeps a hard threshold."; > = 0.00;
+
 uniform float OCCULT_RM_67_ColorVarianceProtectPercent
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Color Variance Protect Threshold (%)"; ui_min = 0.00; ui_max = 100.00; ui_step = 0.10; ui_tooltip = "Opposite side of Pure Color Protect: protects low-purity source RGB colors whose HSV-style saturation is at or below this percentage. Zero disables this protection."; > = 0.00;
+
+uniform float OCCULT_RM_67_ColorVarianceFeatherPercent
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Color Variance Feather (%)"; ui_min = 0.00; ui_max = 25.00; ui_step = 0.10; ui_tooltip = "Fades low-purity protection out above its threshold across this saturation width. Zero keeps a hard threshold."; > = 0.00;
 
 uniform float OCCULT_RM_67_DarkProtectRangePercent
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Dark Range Protect (%)"; ui_min = 0.00; ui_max = 100.00; ui_step = 0.10; ui_tooltip = "Protects the darkest selected percentage of normalized SDR source luma. Ten protects luma from zero through ten percent. Zero disables this protection."; > = 0.00;
 
+uniform float OCCULT_RM_67_DarkFeatherPercent
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Dark Range Feather (%)"; ui_min = 0.00; ui_max = 25.00; ui_step = 0.10; ui_tooltip = "Fades dark protection out above its protected range across this luma width. Zero keeps a hard threshold."; > = 0.00;
+
 uniform float OCCULT_RM_67_LightProtectRangePercent
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Light Range Protect (%)"; ui_min = 0.00; ui_max = 100.00; ui_step = 0.10; ui_tooltip = "Protects the brightest selected percentage of normalized SDR source luma. Ten protects luma from ninety through one hundred percent. Zero disables this protection."; > = 0.00;
+
+uniform float OCCULT_RM_67_LightFeatherPercent
+< ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Light Range Feather (%)"; ui_min = 0.00; ui_max = 25.00; ui_step = 0.10; ui_tooltip = "Fades light protection in below its protected range across this luma width. Zero keeps a hard threshold."; > = 0.00;
 
 uniform float OCCULT_RM_67_MudSaturationCeiling
 < ui_type = "slider"; ui_category = "Occult Box / RM / lazara"; ui_label = "Mud Saturation Ceiling"; ui_min = 0.02; ui_max = 0.50; ui_step = 0.005; ui_tooltip = "Upper saturation limit for classifying a region as muddy. Lower values target only flatter neutrals; higher values reach further into dirty browns."; > = 0.18;
@@ -225,9 +237,13 @@ float3 OCCULT_RM_67_PreserveNeutralAxis(
     float3 candidateColor)
 {
     float sourceChroma = OCCULT_RM_Chroma(sourceColor);
+    float candidateLuma = saturate(OCCULT_RM_Luma(candidateColor));
+    if (sourceChroma <= 0.002)
+    {
+        return candidateLuma.xxx;
+    }
     float neutralAxis =
         1.0 - smoothstep(0.002, 0.020, sourceChroma);
-    float candidateLuma = saturate(OCCULT_RM_Luma(candidateColor));
     return lerp(candidateColor, candidateLuma.xxx, neutralAxis);
 }
 
@@ -262,7 +278,7 @@ float OCCULT_RM_67_SourcePurity(float3 sourceColor)
         sourceColor.r,
         min(sourceColor.g, sourceColor.b));
     return (peak > 0.000001)
-        ? saturate((peak - floorValue) * rcp(peak))
+        ? saturate(1.0 - floorValue / peak)
         : 0.0;
 }
 
@@ -278,6 +294,15 @@ float OCCULT_RM_67_PureColorProtection(float3 sourceColor)
 
     float purity = OCCULT_RM_67_SourcePurity(sourceColor);
     float threshold = saturate(thresholdPercent * 0.01);
+    float feather = saturate(
+        max(OCCULT_RM_67_PureColorFeatherPercent, 0.0) * 0.01);
+    if (feather > 0.0)
+    {
+        return smoothstep(
+            max(threshold - feather, 0.0),
+            threshold,
+            purity);
+    }
     return step(threshold, purity);
 }
 
@@ -293,6 +318,19 @@ float OCCULT_RM_67_ColorVarianceProtection(float3 sourceColor)
 
     float purity = OCCULT_RM_67_SourcePurity(sourceColor);
     float threshold = saturate(thresholdPercent * 0.01);
+    if (threshold >= 1.0)
+    {
+        return 1.0;
+    }
+    float feather = saturate(
+        max(OCCULT_RM_67_ColorVarianceFeatherPercent, 0.0) * 0.01);
+    if (feather > 0.0)
+    {
+        return 1.0 - smoothstep(
+            threshold,
+            min(threshold + feather, 1.0),
+            purity);
+    }
     return step(purity, threshold);
 }
 
@@ -307,6 +345,19 @@ float OCCULT_RM_67_DarkProtection(float sourceLuma)
     }
 
     float threshold = saturate(rangePercent * 0.01);
+    if (threshold >= 1.0)
+    {
+        return 1.0;
+    }
+    float feather = saturate(
+        max(OCCULT_RM_67_DarkFeatherPercent, 0.0) * 0.01);
+    if (feather > 0.0)
+    {
+        return 1.0 - smoothstep(
+            threshold,
+            min(threshold + feather, 1.0),
+            saturate(sourceLuma));
+    }
     return step(saturate(sourceLuma), threshold);
 }
 
@@ -321,6 +372,19 @@ float OCCULT_RM_67_LightProtection(float sourceLuma)
     }
 
     float threshold = 1.0 - saturate(rangePercent * 0.01);
+    if (threshold <= 0.0)
+    {
+        return 1.0;
+    }
+    float feather = saturate(
+        max(OCCULT_RM_67_LightFeatherPercent, 0.0) * 0.01);
+    if (feather > 0.0)
+    {
+        return smoothstep(
+            max(threshold - feather, 0.0),
+            threshold,
+            saturate(sourceLuma));
+    }
     return step(threshold, saturate(sourceLuma));
 }
 
@@ -699,13 +763,22 @@ float4 OCCULT_RM_67_PS(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Targ
     float sourceProtection = max(
         max(pureColorProtection, colorVarianceProtection),
         max(darkProtection, lightProtection));
-    float outputAuthority =
+    // Preserve the sampled black and white endpoints, including with dither enabled.
+    bool sdrEndpoint =
+        all(sourceColor == 0.0.xxx) || all(sourceColor == 1.0.xxx);
+    float outputAuthority = sdrEndpoint ? 0.0 :
         saturate(masterStrength * protection) *
         (1.0 - sourceProtection);
-    float3 finalColor = lerp(sourceColor, colorResult, outputAuthority);
+    float3 finalColor = outputAuthority > 0.0
+        ? lerp(sourceColor, colorResult, outputAuthority)
+        : sourceColor;
 
     if (OCCULT_RM_67_View == 0)
     {
+        if (outputAuthority <= 0.0)
+        {
+            return float4(sourceColor, 1.0);
+        }
         return float4(
             OCCULT_RM_67_ApplyOutputDither(
                 finalColor,

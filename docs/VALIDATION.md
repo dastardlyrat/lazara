@@ -1,10 +1,11 @@
 # Lazara Source-Derived Color-Theory Recovery
 
 - **Date:** 2026-07-23
-- **Updated:** 2026-12-04
-- **Artifact:** `effects/OCCULT_lazara.fx`
-**State:** Implemented in the published shader source; static checks passed; live
-ReShade compile and visual validation pending
+- **Updated:** 2026-12-05
+- **Artifact:** `reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx`
+- **State:** Local feathering revision, with source checks and offline
+  ReShade FX compilation passed. In-application loading and visual validation
+  remain pending.
 
 ## Requested behavior
 
@@ -83,10 +84,90 @@ Their masks combine by maximum. Any match sets final effect and dither authority
 to zero, so the sampled source is returned exactly. Separate diagnostic views
 show pure color, color variance, dark, light and combined protection.
 
-The current deterministic suite passes 14/14 checks. New cases cover disabled,
+The protection extension passed 14/14 checks. Cases cover disabled,
 inside, outside, fractional and boundary behavior for low-purity and tonal
 protection, plus combined zero authority. These checks do not establish
 perceptual threshold quality or live ReShade behavior.
+
+## 2026-12-05 protection feathering
+
+Each source-protection mask now has an independent optional feather width:
+
+- pure-color protection fades from zero at `threshold - feather` to full at the
+  pure-color threshold;
+- color-variance protection remains full through its low-purity threshold and
+  fades to zero at `threshold + feather`;
+- dark protection remains full through its protected range and fades to zero
+  above that range;
+- light protection fades from zero below its protected range to full at the
+  light-range threshold.
+
+Feather controls use percentage units, 0.1% UI increments, a 25% maximum and a
+zero default. Zero retains the previous hard-gate behavior. Partially protected
+pixels proportionally reduce both effect authority and dither amplitude; fully
+protected pixels still return the source exactly.
+
+The feathering extension originally passed 15/15 checks. Four modeled
+midpoints each produce 0.5 protection for a 10 percentage-point feather band.
+In-application gradient comparisons remain open.
+
+## 2026-12-05 endpoint and compiler audit
+
+The recovery math could slightly darken sampled white. A float32 model also
+returned 0.99999994 for the previous purity calculation at RGB `(7/255, 0, 0)`.
+The final output now returns sampled black and white directly, and returns the
+sampled RGB before dithering whenever effect authority is zero. The purity
+calculation yields 1.0 for a zero minimum channel and a nonzero peak above the
+existing near-black floor.
+
+`python -B tools/test_lazara_correction.py` passed 17/17 checks. The audit
+covered the exact-return wiring, all 255 nonzero 8-bit red levels, and the full,
+midpoint, clipped, and disabled feather regions in the numerical model.
+
+ReShade FX 6.8.0, built from [upstream commit 18deaa5][reshade-fxc-source],
+compiled the local vertex and pixel entries to Direct3D 11 DXBC in Shader
+Model 5.0 at 1920 × 1080. Both exited 0 with no diagnostics. From the
+repository root, run the upstream-built `fxc.exe` with the following
+arguments, using each of `F__PostProcessVS` and `F__OCCULT_RM_67_PS` as the entry
+and a separate output path for each.
+
+```text
+--dxbc --shader-model 50 -E <entry> -I reshade-shaders/Shaders -D __RENDERER__=0xb000 --width 1920 --height 1080 -Fo <output.cso> reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx
+```
+
+[reshade-fxc-source]: https://github.com/crosire/reshade/tree/18deaa52de0c425a78b329e9cb3c497281cd00ec
+
+### Direct3D 11 offscreen color fixtures
+
+The compiled vertex and pixel stages rendered a 32 × 16 linear-sampled SDR
+fixture on the Direct3D 11 WARP software device. Readback uses a floating-point
+render target to distinguish shader output from display quantization.
+
+- Sampled black, white, zero-strength RGB and 100%-pure dark red were bit-exact
+  in both modes with dither enabled. Five gray inputs held the neutral axis.
+- Each of the four feathers showed 0.5 protection at the midpoint. Effect
+  and nonzero dither contributions were halved within 0.000002 per channel.
+  Fully protected samples returned the exact source RGB.
+- All 24 arrangements of a nontrivial four-color neighborhood yielded the
+  same palette within 0.000002 per channel.
+
+To reproduce, build the upstream ReShade FX compiler linked above. In an x64
+Visual Studio Developer Command Prompt at the repository root, replace
+`C:\path\to\reshade\fxc.exe` below with the path to that compiler. The fixture
+and compiled shader output go into a temporary test directory.
+
+```bat
+set "lazara_fixture_dir=%TEMP%\lazara-d3d11-fixture"
+if not exist "%lazara_fixture_dir%" mkdir "%lazara_fixture_dir%"
+set "lazara_source=reshade-shaders\Shaders\rm\effects\OCCULT_lazara.fx"
+"C:\path\to\reshade\fxc.exe" --dxbc --shader-model 50 -E F__PostProcessVS -I reshade-shaders\Shaders -D __RENDERER__=0xb000 --width 32 --height 16 -Fo "%lazara_fixture_dir%\vertex.cso" "%lazara_source%"
+"C:\path\to\reshade\fxc.exe" --dxbc --shader-model 50 -E F__OCCULT_RM_67_PS -I reshade-shaders\Shaders -D __RENDERER__=0xb000 --width 32 --height 16 -Fo "%lazara_fixture_dir%\pixel.cso" "%lazara_source%"
+cl /nologo /W4 /WX /EHsc /std:c++17 /Fo:"%lazara_fixture_dir%\fixture.obj" /Fe:"%lazara_fixture_dir%\fixture.exe" tools\test_lazara_d3d11.cpp /link d3d11.lib d3dcompiler.lib
+"%lazara_fixture_dir%\fixture.exe" "%lazara_fixture_dir%\vertex.cso" "%lazara_fixture_dir%\pixel.cso" "%lazara_source%"
+```
+
+Game loading, visual evaluation, and hardware GPU benchmarks remain separate
+checks.
 
 ## Previous behavior
 
@@ -106,15 +187,16 @@ identifiers and historical source hashes are omitted from this public report.
 The effect now:
 
 1. samples the four immediate color neighbors;
-2. reduces cross-boundary influence using luma agreement;
-3. weights useful palette evidence by existing chroma;
-4. selects the strongest luma-compatible chromatic neighbor as the local
-   reference, avoiding a blended hue that is not actually present;
+2. reduces cross-boundary influence using luma and RGB agreement;
+3. weights palette evidence by existing chroma;
+4. aggregates the four weighted neighbors and reduces palette confidence as
+   their colors diverge;
 5. compares the source hue to that palette;
 6. recognizes analogous, complementary, triadic, and split-complement
    relationships;
-7. uses that relationship only to vary recovery strength;
-8. preserves the source hue instead of rotating it toward a preferred family;
+7. uses harmony to vary recovery strength;
+8. allows weak existing source hue to move within the separate hue-migration
+   control's bounds;
 9. guards neutral surfaces from receiving a hue;
 10. gives the main and chromatic-split branches the same source-derived harmony
     decision.
@@ -199,8 +281,7 @@ zero. At zero, automatic recovery is entirely source- and harmony-derived.
 The `View` selector adds:
 
 - `Local Palette`
-  - displays the strongest chromatic, luma-compatible nearby source color used
-    for the decision;
+  - displays the weighted local aggregate used for the decision;
 - `Harmony Support`
   - grayscale evidence showing where a recognized color relationship is
     strengthening recovery;
@@ -259,13 +340,9 @@ preprocessor results, not live ReShade compilation or visual proof.
 
 ## Validation boundary
 
-The reviewed build environment contained a usable ReShade header kit and the
-effect's full include tree preprocessed successfully. No ReShade runtime/compiler
-executable was available in that review environment. Microsoft FXC cannot substitute for that compiler:
-it stops on ReShade's untyped `source` uniform annotation before reaching the
-effect body. This pass therefore does not claim a ReShade compile or visual
-acceptance. Live compilation must begin from the first hard error or warning in
-the actual ReShade log.
+The local Direct3D 11 bytecode compile covers the pinned compiler and settings
+above. In-application loading, controlled visual comparisons, GPU timing, and
+transfer-function or HDR qualification remain open.
 
 ## Tight live test order
 

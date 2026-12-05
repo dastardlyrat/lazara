@@ -128,8 +128,13 @@ that RGB saturation threshold receive zero effect and dither authority.
 `Color Variance Protect Threshold (%)` protects the opposite, low-purity side.
 `Dark Range Protect (%)` protects luma from zero through the selected
 percentage, while `Light Range Protect (%)` protects the selected percentage
-downward from white. Any matching protection returns the sampled source. All
-four percentage controls use 0.1% increments and default to off.
+downward from white. Full protection returns the sampled RGB. All four
+percentage controls have 0.1 percentage-point buttons and default to off.
+Each protection has an independent feather width, also adjustable in 0.1%
+increments. A zero feather retains the hard gate. Pure-color and light
+protection fade in below their thresholds; color-variance and dark protection
+fade out above theirs. The fully protected side still returns the exact source.
+Sampled SDR black and white are also held exactly, including with dithering enabled.
 
 The compatibility path is explicitly scoped to normalized SDR backbuffer RGB.
 No transfer function or HDR color-space contract is inferred. `Output Dither`
@@ -188,9 +193,13 @@ package uses its own saved settings.
 | Highlight Protect | 0.60 | Reduces reconstruction in bright highlights. |
 | Output Dither | 0.00 | Optional bounded spatial dither for the final normalized SDR result. |
 | Pure Color Protect Threshold (%) | 0.00 | Optional HSV-style source-saturation threshold; qualifying pixels return the source exactly. Zero disables it. |
+| Pure Color Feather (%) | 0.00 | Fades protection in below the pure-color threshold. |
 | Color Variance Protect Threshold (%) | 0.00 | Protects source saturation at or below the chosen percentage—the low-purity opposite of pure-color protection. |
+| Color Variance Feather (%) | 0.00 | Fades low-purity protection out above its threshold. |
 | Dark Range Protect (%) | 0.00 | Protects luma from black through the selected percentage. |
+| Dark Range Feather (%) | 0.00 | Fades dark protection out above its protected range. |
 | Light Range Protect (%) | 0.00 | Protects the selected percentage of luma downward from white. |
+| Light Range Feather (%) | 0.00 | Fades light protection in below its protected range. |
 
 Mud targeting and chromatic-split controls are available for narrower tuning.
 `View` exposes the selected color result, masks, local palette, harmony support,
@@ -257,9 +266,22 @@ The 5 December 2026 protection extension additionally records:
 - 0.1% UI granularity for all four percentage protections;
 - exact source and zero-dither authority whenever any protection matches.
 
+The local feathering and endpoint audit records:
+
+- 17/17 deterministic source and model checks passing;
+- independent feather widths for all four source-protection masks;
+- exact 50% protection at the midpoint of each tested feather band;
+- zero-feather compatibility with the previous hard thresholds;
+- 0.1 percentage-point feather buttons and disabled defaults;
+- black and white source-return wiring and full-purity coverage across all 255
+  nonzero 8-bit red levels;
+- offline Direct3D 11 vertex and pixel shader compilation through ReShade FX 6.8.0;
+- offscreen Direct3D 11 software-rendered regression checks for exact returns,
+  the four feather bands, dithering, and palette order.
+
 Still required for promotion:
 
-- live ReShade compilation with warning review;
+- in-application ReShade loading and log review;
 - visual comparison across saturated, muted, neutral, highlight and skin/earth
   scenes;
 - confirmation that switching back to recovery restores the prior result.
