@@ -1,0 +1,1015 @@
+{
+  "result": "PASS_STATIC",
+  "passed": 88,
+  "failed": 0,
+  "preprocessor": "cpp (Debian 14.2.0-19) 14.2.0",
+  "runtime_compile": "NOT_RUN",
+  "visual_equivalence": "NOT_RUN",
+  "boundary": "Exact GNU CPP output/macro comparison; not the ReShade FX compiler or GPU.",
+  "checks": [
+    {
+      "name": "pinned_source_identity",
+      "passed": true,
+      "detail": "29 Git blobs verified by SHA-1 and SHA-256"
+    },
+    {
+      "name": "deterministic_rebuild",
+      "passed": true,
+      "detail": "7def653c773a8101a751a7216e19a800e7a10f1469928b0f053475ca62fc4402"
+    },
+    {
+      "name": "stock_only_include",
+      "passed": true,
+      "detail": "[b'ReShade.fxh']"
+    },
+    {
+      "name": "header_closure",
+      "passed": true,
+      "detail": "27 custom headers; 127 original include sites expanded"
+    },
+    {
+      "name": "original_effect_body_byte_identity",
+      "passed": true,
+      "detail": "e14ff1f3d970f41243bf61bf042027a8c723107fb893afddbe246842c94e2db7"
+    },
+    {
+      "name": "one_technique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "isolated_install_layout",
+      "passed": true,
+      "detail": "No rm directory or custom headers"
+    },
+    {
+      "name": "profile_01_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0"
+        ],
+        "bytes": 96877,
+        "sha256": "12c27c2585a0fcda3907abe822ccf442bde0bcd0b2dfa64eedc95451ccbfda39"
+      }
+    },
+    {
+      "name": "profile_01_exact_macro_state",
+      "passed": true,
+      "detail": "b5287c27273739aa4bacc34dbcdf288bfca2c91666442d715f6a8432de9aa3dc"
+    },
+    {
+      "name": "profile_02_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0"
+        ],
+        "bytes": 96950,
+        "sha256": "4f67ea4fe2a983c0c12ca657381c01d9cd0d4b65be85fb9739c47b0e5091a991"
+      }
+    },
+    {
+      "name": "profile_02_exact_macro_state",
+      "passed": true,
+      "detail": "8f75d1d4909720831dff3c439c7b37d551ff77b69a4e6b81f6e4b0a253a358d3"
+    },
+    {
+      "name": "profile_03_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2"
+        ],
+        "bytes": 96956,
+        "sha256": "a60d6bb0f8d239ec07c4b00da80f2a0efee6bac72196757ba05e8e33b4fb2db4"
+      }
+    },
+    {
+      "name": "profile_03_exact_macro_state",
+      "passed": true,
+      "detail": "b27d1d65033ff5db6f4b2efd1f5f7f024fd18c93a6f89af1cd0caeccf081c733"
+    },
+    {
+      "name": "profile_04_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2"
+        ],
+        "bytes": 97029,
+        "sha256": "1eddd19b5f9af9034ca917e61d4cc3cc2d585b5673eb289bca39b1ca0de18502"
+      }
+    },
+    {
+      "name": "profile_04_exact_macro_state",
+      "passed": true,
+      "detail": "cd8392e1072b654181cfbee3b54a198f64a79800f44d75857b8368d5926b9b9e"
+    },
+    {
+      "name": "profile_05_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0"
+        ],
+        "bytes": 96923,
+        "sha256": "e28204bf83f3c009e4131859053fc702ab6a497561510b003675ec55aa3c0841"
+      }
+    },
+    {
+      "name": "profile_05_exact_macro_state",
+      "passed": true,
+      "detail": "7f19aa93248c2adc3e1d3775a96a5e7e870c399e2e3e057c386f4aceed1ae01c"
+    },
+    {
+      "name": "profile_06_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0"
+        ],
+        "bytes": 96996,
+        "sha256": "ac3dd310c67f7b92b1be35862ca2249af0467f643b16ade906d6026c48b298f7"
+      }
+    },
+    {
+      "name": "profile_06_exact_macro_state",
+      "passed": true,
+      "detail": "e2f32f049a0d32a5c13b7acc49342e8311ce1da1168b1316c071f462723dd496"
+    },
+    {
+      "name": "profile_07_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2"
+        ],
+        "bytes": 97002,
+        "sha256": "43870eb8e0a7725d2b3ea5a814735ed312152b93f22319749334a2dd710a91e6"
+      }
+    },
+    {
+      "name": "profile_07_exact_macro_state",
+      "passed": true,
+      "detail": "09c4cb1f85ea1b197a8fb4ba25d9eba8249b81e2dd8d5350ec59e780eec0b876"
+    },
+    {
+      "name": "profile_08_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2"
+        ],
+        "bytes": 97075,
+        "sha256": "f21377c72b0250af9781b8a234c002be80d5a2446a6e02f501e51d906a67a8c4"
+      }
+    },
+    {
+      "name": "profile_08_exact_macro_state",
+      "passed": true,
+      "detail": "fb2a0b0e302e09f872a119b82e97f3300ead96065b869be19cdc296d2012895a"
+    },
+    {
+      "name": "profile_09_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96880,
+        "sha256": "3c4ed7710df601968f9e2532aa0af11bd3841539c22051b62bef96eecff148f5"
+      }
+    },
+    {
+      "name": "profile_09_exact_macro_state",
+      "passed": true,
+      "detail": "15297789690328f4c60e3dd0a8e5dfa9901006d1f32c7e0b21d0eb9621bbd923"
+    },
+    {
+      "name": "profile_10_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96953,
+        "sha256": "0039f52d7071cac5e8acb4b3ec5bedf4cbdd34e94b59223c8bd7ac3fc1ca8553"
+      }
+    },
+    {
+      "name": "profile_10_exact_macro_state",
+      "passed": true,
+      "detail": "4729edec287bc152f78e59aed17304ed16ace51dd61b3bf5e17fe7bee2f4de2e"
+    },
+    {
+      "name": "profile_11_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96959,
+        "sha256": "e69efdf9a325ddcbcfe78db41d394df85d29b63bad0d2465aa069d0b0e3ca8a8"
+      }
+    },
+    {
+      "name": "profile_11_exact_macro_state",
+      "passed": true,
+      "detail": "2b415621509d378d4e91b4112857b6140393d04e59da4f18fee62dd1fa102e30"
+    },
+    {
+      "name": "profile_12_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 97032,
+        "sha256": "c9c9f4f2b2952c847a7ff924dd5dc5f11b31808acdb6c9893066fbeda4fe30b2"
+      }
+    },
+    {
+      "name": "profile_12_exact_macro_state",
+      "passed": true,
+      "detail": "3777275f8e9c6c695362636894e204772c4b7b34d241a0f3d95a2410a20a242b"
+    },
+    {
+      "name": "profile_13_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96926,
+        "sha256": "b941711b651e94f020ecdeca030fe7309f37e20e8b53b3f756d9b8f73f6f27fb"
+      }
+    },
+    {
+      "name": "profile_13_exact_macro_state",
+      "passed": true,
+      "detail": "2d608809e1a13972951524cd2a6fdad4286f5dde091123dafd86877dededd48d"
+    },
+    {
+      "name": "profile_14_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96999,
+        "sha256": "880d81344ac23cdc159402c9337dddfd4636531d079e6a543f8d58fc6639d4a5"
+      }
+    },
+    {
+      "name": "profile_14_exact_macro_state",
+      "passed": true,
+      "detail": "6ccfa77846938c060ffa4a8750ddaea1af16ea631fc0b73fa743adc650787cdf"
+    },
+    {
+      "name": "profile_15_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 97005,
+        "sha256": "9329a3a3055ba7d2e6acf610b7aff0722fe041628bf8637b1e82560fecc6d471"
+      }
+    },
+    {
+      "name": "profile_15_exact_macro_state",
+      "passed": true,
+      "detail": "118f7b91fc37c4a109c51d0f831a15f511560c363ee193822b40f388db4fdfb5"
+    },
+    {
+      "name": "profile_16_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=50000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 97078,
+        "sha256": "3c8acbe18da36e2bf4ba09f3ef281903ca044b8125fc6ffdba4007c47102e51c"
+      }
+    },
+    {
+      "name": "profile_16_exact_macro_state",
+      "passed": true,
+      "detail": "b7d75ac6206461f0d09cd1ab2ed8f8be7bcec77c778fb9dc8af25c66ef9bdd4a"
+    },
+    {
+      "name": "profile_17_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0"
+        ],
+        "bytes": 96877,
+        "sha256": "12c27c2585a0fcda3907abe822ccf442bde0bcd0b2dfa64eedc95451ccbfda39"
+      }
+    },
+    {
+      "name": "profile_17_exact_macro_state",
+      "passed": true,
+      "detail": "7261cdf74ddfcb00c8649981f3e5461331fde50c74cdddff7cad1233347b2f94"
+    },
+    {
+      "name": "profile_18_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0"
+        ],
+        "bytes": 96950,
+        "sha256": "4f67ea4fe2a983c0c12ca657381c01d9cd0d4b65be85fb9739c47b0e5091a991"
+      }
+    },
+    {
+      "name": "profile_18_exact_macro_state",
+      "passed": true,
+      "detail": "dca30b31696bce4a95396155011078b9db3c83e77c589fe0c814bd5beac882d8"
+    },
+    {
+      "name": "profile_19_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2"
+        ],
+        "bytes": 96956,
+        "sha256": "a60d6bb0f8d239ec07c4b00da80f2a0efee6bac72196757ba05e8e33b4fb2db4"
+      }
+    },
+    {
+      "name": "profile_19_exact_macro_state",
+      "passed": true,
+      "detail": "66c0fddc118b8acecc67c5d22c6b09a910647c399355a0fd55ebf2fcc42c5466"
+    },
+    {
+      "name": "profile_20_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2"
+        ],
+        "bytes": 97029,
+        "sha256": "1eddd19b5f9af9034ca917e61d4cc3cc2d585b5673eb289bca39b1ca0de18502"
+      }
+    },
+    {
+      "name": "profile_20_exact_macro_state",
+      "passed": true,
+      "detail": "56b9cc879c600fb3bd0b85d3bd811da2764eed5c768746e83f10203528f89810"
+    },
+    {
+      "name": "profile_21_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0"
+        ],
+        "bytes": 96923,
+        "sha256": "e28204bf83f3c009e4131859053fc702ab6a497561510b003675ec55aa3c0841"
+      }
+    },
+    {
+      "name": "profile_21_exact_macro_state",
+      "passed": true,
+      "detail": "c473e9c941d2ab9cbd136175db9760b124650ad4fb885522cd394ede8abbb89a"
+    },
+    {
+      "name": "profile_22_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0"
+        ],
+        "bytes": 96996,
+        "sha256": "ac3dd310c67f7b92b1be35862ca2249af0467f643b16ade906d6026c48b298f7"
+      }
+    },
+    {
+      "name": "profile_22_exact_macro_state",
+      "passed": true,
+      "detail": "20655200a375ca62f5eb3e1872e6cef9b2896f3971cec0101670a26d3922fd70"
+    },
+    {
+      "name": "profile_23_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2"
+        ],
+        "bytes": 97002,
+        "sha256": "43870eb8e0a7725d2b3ea5a814735ed312152b93f22319749334a2dd710a91e6"
+      }
+    },
+    {
+      "name": "profile_23_exact_macro_state",
+      "passed": true,
+      "detail": "145c256f2d01a584d31503ae80e227ceab468974b09464445785aa249ff4973a"
+    },
+    {
+      "name": "profile_24_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2"
+        ],
+        "bytes": 97075,
+        "sha256": "f21377c72b0250af9781b8a234c002be80d5a2446a6e02f501e51d906a67a8c4"
+      }
+    },
+    {
+      "name": "profile_24_exact_macro_state",
+      "passed": true,
+      "detail": "173eaa9137dd2edef03519048a745122c3d38cffa37db7793ee20dd4219a434c"
+    },
+    {
+      "name": "profile_25_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96880,
+        "sha256": "3c4ed7710df601968f9e2532aa0af11bd3841539c22051b62bef96eecff148f5"
+      }
+    },
+    {
+      "name": "profile_25_exact_macro_state",
+      "passed": true,
+      "detail": "7c79b8492127bc100d77ec85fa362fd68f4b4f5e08d10802e308ee9070c9522e"
+    },
+    {
+      "name": "profile_26_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96953,
+        "sha256": "0039f52d7071cac5e8acb4b3ec5bedf4cbdd34e94b59223c8bd7ac3fc1ca8553"
+      }
+    },
+    {
+      "name": "profile_26_exact_macro_state",
+      "passed": true,
+      "detail": "c640bfc3f771692a56996b906aff24f73f4e6fa556afdd9c427677f4ad20b2ab"
+    },
+    {
+      "name": "profile_27_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96959,
+        "sha256": "e69efdf9a325ddcbcfe78db41d394df85d29b63bad0d2465aa069d0b0e3ca8a8"
+      }
+    },
+    {
+      "name": "profile_27_exact_macro_state",
+      "passed": true,
+      "detail": "504db87e48a9c3b690251109ef8cc57a4b55293317affe4cf23fbaa5564977c7"
+    },
+    {
+      "name": "profile_28_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=0",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 97032,
+        "sha256": "c9c9f4f2b2952c847a7ff924dd5dc5f11b31808acdb6c9893066fbeda4fe30b2"
+      }
+    },
+    {
+      "name": "profile_28_exact_macro_state",
+      "passed": true,
+      "detail": "1bf39153533f672ec929cca07af293ae9ecebe0187606c7c144db7398dbc77fd"
+    },
+    {
+      "name": "profile_29_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96926,
+        "sha256": "b941711b651e94f020ecdeca030fe7309f37e20e8b53b3f756d9b8f73f6f27fb"
+      }
+    },
+    {
+      "name": "profile_29_exact_macro_state",
+      "passed": true,
+      "detail": "1cf6fbe05ab7335423dd7a728d1bf66d80dfb9985b1150900b074533c48a58a7"
+    },
+    {
+      "name": "profile_30_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=0",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=0",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=0",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 96999,
+        "sha256": "880d81344ac23cdc159402c9337dddfd4636531d079e6a543f8d58fc6639d4a5"
+      }
+    },
+    {
+      "name": "profile_30_exact_macro_state",
+      "passed": true,
+      "detail": "22872d64f9f9a344970b951b7eefa1fd6078e4ef369ac236ba9b7ed63a5f179c"
+    },
+    {
+      "name": "profile_31_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=0",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 97005,
+        "sha256": "9329a3a3055ba7d2e6acf610b7aff0722fe041628bf8637b1e82560fecc6d471"
+      }
+    },
+    {
+      "name": "profile_31_exact_macro_state",
+      "passed": true,
+      "detail": "98157d50e5b4d697bdd2e767f8be7a2d6e496f7226250011d5288c85c4ef51db"
+    },
+    {
+      "name": "profile_32_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=1920",
+          "BUFFER_HEIGHT=1080",
+          "BUFFER_RCP_WIDTH=(1.0/1920)",
+          "BUFFER_RCP_HEIGHT=(1.0/1080)",
+          "RESHADE_DEPTH_INPUT_IS_REVERSED=1",
+          "RESHADE_DEPTH_INPUT_IS_MIRRORED=1",
+          "RESHADE_DEPTH_INPUT_IS_LOGARITHMIC=1",
+          "RESHADE_DEPTH_INPUT_IS_UPSIDE_DOWN=1",
+          "RESHADE_DEPTH_INPUT_X_PIXEL_OFFSET=2",
+          "__RESHADE_FXC__=1"
+        ],
+        "bytes": 97078,
+        "sha256": "3c8acbe18da36e2bf4ba09f3ef281903ca044b8125fc6ffdba4007c47102e51c"
+      }
+    },
+    {
+      "name": "profile_32_exact_macro_state",
+      "passed": true,
+      "detail": "d04003839a28daeabc7e5b754ed851c54eeaf970b6488cbe5e8c1ba4bfb74e20"
+    },
+    {
+      "name": "profile_33_exact_preprocessed_bytes",
+      "passed": true,
+      "detail": {
+        "macros": [
+          "__RESHADE__=60000",
+          "BUFFER_WIDTH=3840",
+          "BUFFER_HEIGHT=2160",
+          "BUFFER_RCP_WIDTH=(1.0/3840)",
+          "BUFFER_RCP_HEIGHT=(1.0/2160)",
+          "OCCULT_RM_SDF_MAX_STEPS=32",
+          "OCCULT_RM_SSR_DEFAULT_STEPS=8",
+          "OCCULT_RM_SDF_AO_STEPS=2",
+          "OCCULT_RM_SDF_SHADOW_STEPS=3",
+          "OCCULT_RM_SDF_EPS_DEFAULT=0.001",
+          "OCCULT_RM_RESOLVE_MIN_WEIGHT=0.001"
+        ],
+        "bytes": 96917,
+        "sha256": "07d44abf98b2002d19632cc750960055b13de4b96474c32f423feba996b08c8d"
+      }
+    },
+    {
+      "name": "profile_33_exact_macro_state",
+      "passed": true,
+      "detail": "aaa68ac8582693c5666644748b447f38c9641dc8bc6c515236fa409538ee699b"
+    },
+    {
+      "name": "mutation_changed_default_detected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "mutation_duplicate_technique_detected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "missing_stock_header_fail_closed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "mutation_unknown_header",
+      "passed": true,
+      "detail": "Unresolved include: reshade-shaders/Shaders/rm/header/DOES_NOT_EXIST.fxh"
+    },
+    {
+      "name": "mutation_traversal",
+      "passed": true,
+      "detail": "Forbidden include path: ../header/../../ReShade.fxh"
+    },
+    {
+      "name": "mutation_absolute_path",
+      "passed": true,
+      "detail": "Unexpected include route: reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx:675"
+    },
+    {
+      "name": "mutation_macro_include",
+      "passed": true,
+      "detail": "Unsupported include: reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx:675"
+    },
+    {
+      "name": "mutation_angle_include",
+      "passed": true,
+      "detail": "Unsupported include: reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx:675"
+    },
+    {
+      "name": "mutation_line_directive",
+      "passed": true,
+      "detail": "Unsupported directive line: reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx:675"
+    },
+    {
+      "name": "mutation_extra_stock_include",
+      "passed": true,
+      "detail": "Require exactly one standard ReShade include"
+    },
+    {
+      "name": "mutation_location_sensitive",
+      "passed": true,
+      "detail": "Location-sensitive or continued source: reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx"
+    },
+    {
+      "name": "mutation_missing_header",
+      "passed": true,
+      "detail": "Unresolved include: reshade-shaders/Shaders/rm/header/OCCULT_Box_All.fxh"
+    },
+    {
+      "name": "mutation_include_cycle",
+      "passed": true,
+      "detail": "Include cycle: reshade-shaders/Shaders/rm/header/OCCULT_Box_All.fxh"
+    },
+    {
+      "name": "mutation_pinned_source_tamper",
+      "passed": true,
+      "detail": "Identity mismatch: reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx"
+    },
+    {
+      "name": "upstream_correction_model_checks",
+      "passed": true,
+      "detail": {
+        "result": "PASS",
+        "passed": 9,
+        "failed": 0,
+        "checks": [
+          {
+            "name": "source_contract_tokens",
+            "passed": true,
+            "detail": "missing=[]"
+          },
+          {
+            "name": "gamut_headroom_model",
+            "passed": true,
+            "detail": "cases=4 failures=[]"
+          },
+          {
+            "name": "chromatic_boundary_guard",
+            "passed": true,
+            "detail": "nearby=0.171811200 boundary=0.113881736"
+          },
+          {
+            "name": "equal_evidence_ambiguity",
+            "passed": true,
+            "detail": "outputs=[((0.5, 0.5, 0.5), 0.0), ((0.5, 0.5, 0.5), 0.0)]"
+          },
+          {
+            "name": "zero_strength_identity",
+            "passed": true,
+            "detail": "final=(0.21, 0.43, 0.65) dither_amplitude=0.0"
+          },
+          {
+            "name": "single_highlight_application",
+            "passed": true,
+            "detail": "protection_token_uses=2"
+          },
+          {
+            "name": "bounded_optional_dither",
+            "passed": true,
+            "detail": "default=0; maximum signed noise is below one 8-bit code value"
+          },
+          {
+            "name": "sample_site_budget",
+            "passed": true,
+            "detail": "physical_sites=8"
+          },
+          {
+            "name": "balanced_delimiters",
+            "passed": true,
+            "detail": "braces=38/38 parens=335/335"
+          }
+        ],
+        "boundary": "Deterministic source/model checks only; not a ReShade runtime compile, visual acceptance result, HDR contract, or GPU benchmark."
+      }
+    }
+  ]
+}

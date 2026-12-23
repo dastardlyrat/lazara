@@ -1,0 +1,647 @@
+{
+  "source_commit": "babf4c874ca71413b1b44f92112ff04d0b9d1544",
+  "unique_custom_headers": 27,
+  "custom_include_occurrences": 127,
+  "remaining_external_includes": [
+    "ReShade.fxh"
+  ],
+  "sha256": "7def653c773a8101a751a7216e19a800e7a10f1469928b0f053475ca62fc4402",
+  "size_bytes": 303017,
+  "source_map": [
+    {
+      "caller": "reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx",
+      "line": 2,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_Box_All.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_Box_All.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_Contract.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 7,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_PassSampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 8,
+      "target": "reshade-shaders/Shaders/rm/header/MIXSR_API_RM_Domain.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 9,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 10,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_TraceTypes.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 11,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 12,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 13,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_PassSampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 14,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_PassSampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 7,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 15,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 16,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_ColorDonor.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_ColorDonor.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_ColorDonor.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 17,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PassSampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PassSampling.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_PassSampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 7,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PassSampling.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_PassSampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 18,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SSR.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SSR.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Sampling.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_PassSampling.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Ray.fxh",
+      "line": 7,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SSR.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 19,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Resolve.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Resolve.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Resolve.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 20,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_StabilityNeighborhood.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 21,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 22,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 23,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PrimaryMarch.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PrimaryMarch.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PrimaryMarch.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 24,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Material.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Material.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PrimaryMarch.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PrimaryMarch.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PrimaryMarch.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Material.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Material.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 25,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Secondary.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Secondary.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PrimaryMarch.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PrimaryMarch.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_IO.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Depth.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Bounds.fxh",
+      "line": 6,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_SDF.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_SafeMath.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_PrimaryMarch.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Types.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Debug.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_Debug.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_Secondary.fxh",
+      "line": 5,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_RM_TraceTypes.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/OCCULT_API_All.fxh",
+      "line": 29,
+      "target": "reshade-shaders/Shaders/rm/header/OCCULT_API_GoldenWeave.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/effects/OCCULT_lazara.fx",
+      "line": 3,
+      "target": "reshade-shaders/Shaders/rm/header/MIXSR_API_DebugVisibility.fxh"
+    },
+    {
+      "caller": "reshade-shaders/Shaders/rm/header/MIXSR_API_DebugVisibility.fxh",
+      "line": 4,
+      "target": "reshade-shaders/Shaders/rm/header/MIXSR_API_LoopSafe.fxh"
+    }
+  ]
+}

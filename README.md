@@ -10,9 +10,12 @@ The effect does not assign a preferred hue. Red, green, blue, amber, cyan,
 violet, skin and earth tones are treated from the same source-derived evidence
 model.
 
-**Status:** source and recorded static/model checks are available. Live ReShade
-compilation and visual acceptance remain pending; the gallery is a supplied
-comparison set, not a complete validation record.
+**Status:** modular source and static/model checks are available. The
+[Lazara flat driver (LFD-01)](distribution/flat/) was approved for publication
+on 23 December 2026 following operator-reported ReShade compilation success.
+The flat driver has exact static preprocessing parity with its pinned modular
+source; no independent live rendering or performance measurements are claimed.
+The gallery is a supplied comparison set, not a complete validation record.
 
 **Explore:** [Gallery](#gallery) · [Method](#what-it-does) ·
 [Recovery and degradation](#recovery-and-degradation) ·
@@ -139,6 +142,19 @@ non-final diagnostic views are displayed.
 
 ## Installation
 
+### Flat driver (recommended for a simple standalone installation)
+
+Download [OCCULT_lazara.fx](https://raw.githubusercontent.com/dastardlyrat/lazara/main/distribution/flat/OCCULT_lazara.fx)
+and place it directly in your existing `reshade-shaders/Shaders/` folder.
+Keep the installation's standard `ReShade.fxh`. No custom header tree is needed.
+Move any previous modular Lazara effect outside all ReShade effect search paths
+before reloading the shader. Do not install both editions simultaneously.
+
+See the [flat driver guide](distribution/flat/README.md) for provenance,
+qualification, troubleshooting and regeneration.
+
+### Modular edition (development and existing installations)
+
 1. Download or clone this repository.
 2. Merge its `reshade-shaders` directory into the ReShade installation beside
    the existing `reshade-shaders` directory.
@@ -219,7 +235,10 @@ The 4 December 2026 correction additionally records:
 - complete include preprocessing through DXC with the bundled header tree;
 - unchanged physical color-sample-site count: eight.
 
-Still required for promotion:
+For the modular edition, independently recorded runtime qualification remains pending.
+The flat edition has separately received operator-reported compilation success and
+publication clearance; see its [qualification evidence](distribution/flat/README.md).
+Further independent runtime evidence should cover:
 
 - live ReShade compilation with warning review;
 - visual comparison across saturated, muted, neutral, highlight and skin/earth
